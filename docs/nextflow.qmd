@@ -6,9 +6,10 @@ title: Running Nextflow workflows
 
 Use `ccbr_tools.pipeline.nextflow.get_manifest(path)` to read literal metadata
 such as `name`, `description`, and `homePage` from a pipeline's `nextflow.config`
-without starting Nextflow. It reads single-line quoted fields from the first
-top-level `manifest {}` block; it does not evaluate expressions, interpolate
-strings, or apply included configuration or profiles.
+without starting Nextflow. It reads top-level fields written as single-line
+quoted strings without escapes or interpolation, and ignores ordinary comments
+and nested blocks. It does not evaluate Groovy expressions or apply included
+configuration or profiles; unsupported field syntax is omitted.
 
 ## Running workflows
 

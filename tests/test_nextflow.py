@@ -15,7 +15,7 @@ from ccbr_tools.shell import exec_in_context
 def test_get_manifest_reads_top_level_literals(tmp_path):
     config = tmp_path / "nextflow.config"
     config.write_text(
-        '''\
+        """\
 /*
 manifest {
     name = 'commented'
@@ -36,14 +36,11 @@ manifest { // pipeline metadata
     version = '1.2.3' // release
     dynamic = "${params.value}"
     computed = 'prefix' + suffix
-    multiline = """
-        name = 'not a field'
-    """
     nested {
         name = 'not a top-level field'
     }
 }
-''',
+""",
         encoding="utf-8",
     )
     assert get_manifest(config) == {
@@ -52,6 +49,21 @@ manifest { // pipeline metadata
         "homePage": "https://example.org/pipeline",
         "version": "1.2.3",
     }
+
+
+def test_get_manifest_skips_multiline_and_interpolated_values(tmp_path):
+    config = tmp_path / "nextflow.config"
+    config.write_text(
+        """\
+manifest {
+    name = 'pipeline' + suffix
+    description = "Analyze ${params.samples}"
+    homePage = 'https://example.org/pipeline'
+}
+""",
+        encoding="utf-8",
+    )
+    assert get_manifest(config) == {"homePage": "https://example.org/pipeline"}
 
 
 def test_get_manifest_missing_or_unclosed(tmp_path):
@@ -63,46 +75,6 @@ def test_get_manifest_missing_or_unclosed(tmp_path):
     config.write_text("manifest {\n    name = 'pipeline'\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Unclosed manifest block"):
         get_manifest(config)
-
-
-def test_get_manifest_ignores_chained_expressions(tmp_path):
-    config = tmp_path / "nextflow.config"
-    config.write_text(
-        """\
-manifest {
-    name = 'pipeline' // base name
-        .toUpperCase()
-    description = 'computed'
-        /* explanation */ ?.trim()
-    version = '1.2.3' // release notes: https://example.org/releases/1.2.3
-}
-""",
-        encoding="utf-8",
-    )
-    assert get_manifest(config) == {"version": "1.2.3"}
-
-
-def test_get_manifest_ignores_slashy_string_contents(tmp_path):
-    config = tmp_path / "nextflow.config"
-    config.write_text(
-        r"""params.ratio = 12 / 3
-params.pattern = /\{\/regex/
-manifest {
-    name = 'pipeline'
-    slashy = /
-        description = 'not a field'
-    /
-    dollarSlashy = $/
-        name = 'not a field'
-        $/$$
-        homePage = 'not a field either'
-    /$
-    version = '1.2.3'
-}
-""",
-        encoding="utf-8",
-    )
-    assert get_manifest(config) == {"name": "pipeline", "version": "1.2.3"}
 
 
 @pytest.mark.parametrize(

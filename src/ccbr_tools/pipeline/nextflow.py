@@ -23,40 +23,60 @@ from ..templates import use_template
 from .hpc import Cluster, get_hpc
 from .util import copy_config
 
-_CONFIG_COMMENT = r"//[^\n]*|/\*.*?(?:\*/|\Z)"
-_CONFIG_TOKEN = re.compile(
-    _CONFIG_COMMENT
-    + r"""
-    | \$/ (?: \$[$/] | (?!\$[$/]|/\$). )* /\$
-    # A slash after an expression opener can begin a string, not division.
-    | (?:[=~(:,?\[]|\breturn\b)\s*/(?![/*])(?:\\/|[^/\\]|\\(?!/))*/
-    | ^[ \t]*manifest[ \t]*\{
-    | ^[ \t]*(?P<key>[A-Za-z_]\w*)[ \t]*=[ \t]*
-        (?P<quote>['"])(?P<value>(?:(?!(?P=quote))[^\\\n])*)(?P=quote)
-        (?=[ \t]*(?://|$))
-    | '''.*?(?:'''|\Z) | \"\"\".*?(?:\"\"\"|\Z)
-    | '(?:\\.|[^'\\\n])*' | "(?:\\.|[^"\\\n])*"
-    | [\{\}]
+_MANIFEST_BLOCK = re.compile(r"^\s*manifest\s*\{")
+_MANIFEST_FIELD = re.compile(
+    r"""^\s*(?P<key>[A-Za-z_]\w*)\s*=\s*
+    (?P<quote>['"])(?P<value>[^\\\n]*?)(?P=quote)\s*$
     """,
-    re.MULTILINE | re.DOTALL | re.VERBOSE,
+    re.VERBOSE,
 )
-_CONFIG_TRIVIA = re.compile(r"\s+|" + _CONFIG_COMMENT, re.DOTALL)
 
 
-def _assignment_continues(config: str, offset: int) -> bool:
-    while trivia := _CONFIG_TRIVIA.match(config, offset):
-        offset = trivia.end()
-    return config.startswith((".", "?.", "*.", "::"), offset)
+def _config_line(line: str, in_block_comment: bool) -> tuple[str, int, bool]:
+    """Strip ordinary comments and count braces outside single-line strings."""
+    code = []
+    depth_change = 0
+    quote = None
+    index = 0
+    while index < len(line):
+        char = line[index]
+        following = line[index + 1 : index + 2]
+        if in_block_comment:
+            if char == "*" and following == "/":
+                in_block_comment = False
+                index += 2
+                continue
+        elif quote:
+            code.append(char)
+            if char == "\\":
+                index += 1
+                if index < len(line):
+                    code.append(line[index])
+            elif char == quote:
+                quote = None
+        elif char in {"'", '"'}:
+            quote = char
+            code.append(char)
+        elif char == "/" and following == "/":
+            break
+        elif char == "/" and following == "*":
+            in_block_comment = True
+            index += 2
+            continue
+        else:
+            code.append(char)
+            depth_change += (char == "{") - (char == "}")
+        index += 1
+    return "".join(code), depth_change, in_block_comment
 
 
 def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
     """Read literal fields from the first top-level ``manifest {}`` block.
 
-    The opening brace must be on the same line as ``manifest``. Fields must
-    be single- or double-quoted assignments on separate lines, optionally
-    followed by ``//`` comments. Escapes, double-quoted interpolation and
-    other expressions are skipped. This reads one file without evaluating
-    Groovy or resolving includes or profiles.
+    Supports top-level fields written as single-line, single- or double-quoted
+    assignments without escapes or interpolation. Ordinary ``//`` and ``/* */``
+    comments and nested blocks are ignored. This is not a Groovy parser and
+    does not resolve includes or profiles.
 
     Returns an empty dict if there is no supported manifest. Read errors
     propagate; an unclosed manifest block raises ``ValueError``.
@@ -64,25 +84,25 @@ def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
     config = pathlib.Path(config_path).read_text(encoding="utf-8")
     fields = {}
     depth = 0
+    config_depth = 0
     in_manifest = False
-    for token in _CONFIG_TOKEN.finditer(config):
-        text = token[0].strip()
-        if text.startswith("manifest") and text.endswith("{"):
-            in_manifest = in_manifest or depth == 0
-            depth += 1
-        elif text == "{":
-            depth += 1
-        elif text == "}":
-            depth -= 1
-            if in_manifest and depth == 0:
-                return fields
-        elif in_manifest and depth == 1 and (key := token["key"]) is not None:
-            value = token["value"]
-            if _assignment_continues(config, token.end()):
-                continue
-            if token["quote"] == '"' and re.search(r"\$(?:\{|[A-Za-z_])", value):
-                continue
-            fields[key] = value
+    in_block_comment = False
+    for line in config.splitlines():
+        code, depth_change, in_block_comment = _config_line(line, in_block_comment)
+        if not in_manifest:
+            if config_depth == 0 and _MANIFEST_BLOCK.match(code):
+                in_manifest = True
+                depth = depth_change
+            else:
+                config_depth += depth_change
+            continue
+        if depth == 1 and (match := _MANIFEST_FIELD.fullmatch(code)):
+            value = match["value"]
+            if match["quote"] == "'" or not re.search(r"\$(?:\{|[A-Za-z_])", value):
+                fields[match["key"]] = value
+        depth += depth_change
+        if depth == 0:
+            return fields
     if in_manifest:
         raise ValueError(f"Unclosed manifest block in {config_path}")
     return fields
