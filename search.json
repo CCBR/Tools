@@ -4,7 +4,7 @@
     "href": "cite.html",
     "title": "CCBR Tools",
     "section": "",
-    "text": "Please cite this software if you use it in a publication:\n\nSovacool K., Koparde V., Kuhn S., Tandon M., and Huse S. (2026). CCBR Tools: Utilities for CCBR Bioinformatics Software (version v0.7.2). DOI: 10.5281/zenodo.13377166 URL: https://ccbr.github.io/Tools/\n\n\nBibtex entry\n@misc{YourReferenceHere,\nauthor = {Sovacool, Kelly and Koparde, Vishal and Kuhn, Skyler and Tandon, Mayank and Huse, Susan},\ndoi = {10.5281/zenodo.13377166},\nmonth = {11},\ntitle = {CCBR Tools: Utilities for CCBR Bioinformatics Software},\nurl = {https://ccbr.github.io/Tools/},\nyear = {2026}\n}",
+    "text": "Please cite this software if you use it in a publication:\n\nSovacool K., Koparde V., Kuhn S., Tandon M., and Huse S. (2026). CCBR Tools: Utilities for CCBR Bioinformatics Software (version v0.7.3). DOI: 10.5281/zenodo.13377166 URL: https://ccbr.github.io/Tools/\n\n\nBibtex entry\n@misc{YourReferenceHere,\nauthor = {Sovacool, Kelly and Koparde, Vishal and Kuhn, Skyler and Tandon, Mayank and Huse, Susan},\ndoi = {10.5281/zenodo.13377166},\nmonth = {12},\ntitle = {CCBR Tools: Utilities for CCBR Bioinformatics Software},\nurl = {https://ccbr.github.io/Tools/},\nyear = {2026}\n}",
     "crumbs": [
       "Project information",
       "Citation"
@@ -1030,22 +1030,11 @@
     ]
   },
   {
-    "objectID": "CHANGELOG.html",
-    "href": "CHANGELOG.html",
+    "objectID": "CHANGELOG.html#tools-0.7.3",
+    "href": "CHANGELOG.html#tools-0.7.3",
     "title": "CCBR Tools",
-    "section": "",
-    "text": "Warn that ccbr_tools install is deprecated in favor of the ccbrpipeliner module release process. (#258, @kelly-sovacool)\nFix documentation links to the pre-commit hooks reference and scripts directory. (#256, @kelly-sovacool)\npipeline.nextflow.run() no longer exports SINGULARITY_CACHEDIR, leaving the container engine’s internal cache at the cluster module’s per-user default. Pipelines should set Nextflow’s libraryDir and cacheDir instead. Cluster.env_vars is now a method: call hpc.env_vars(). It no longer adds hardcoded Biowulf or FRCE PATH entries; when a pipeline launcher is called without the ccbrpipeliner module, it finds spooker next to the launcher or in the running Python environment. (#222, @kelly-sovacool)\nInstall the FNL Quarto extension from CCBR/quarto-fnl with ccbr_tools quarto-add fnl. (#210, @kelly-sovacool)\npipeline.nextflow.run() Slurm jobs now end with a jobby summary of every pipeline task in the batch log, with final states for failed and cancelled tasks. (#254, @kelly-sovacool)\nAdd ccbr_tools.pipeline.nextflow.cache_images() so pipelines can list or prepare container images using the detected cluster profile. (#253, @kelly-sovacool)",
-    "crumbs": [
-      "Project information",
-      "Changelog"
-    ]
-  },
-  {
-    "objectID": "CHANGELOG.html#tools-development-version",
-    "href": "CHANGELOG.html#tools-development-version",
-    "title": "CCBR Tools",
-    "section": "",
-    "text": "Warn that ccbr_tools install is deprecated in favor of the ccbrpipeliner module release process. (#258, @kelly-sovacool)\nFix documentation links to the pre-commit hooks reference and scripts directory. (#256, @kelly-sovacool)\npipeline.nextflow.run() no longer exports SINGULARITY_CACHEDIR, leaving the container engine’s internal cache at the cluster module’s per-user default. Pipelines should set Nextflow’s libraryDir and cacheDir instead. Cluster.env_vars is now a method: call hpc.env_vars(). It no longer adds hardcoded Biowulf or FRCE PATH entries; when a pipeline launcher is called without the ccbrpipeliner module, it finds spooker next to the launcher or in the running Python environment. (#222, @kelly-sovacool)\nInstall the FNL Quarto extension from CCBR/quarto-fnl with ccbr_tools quarto-add fnl. (#210, @kelly-sovacool)\npipeline.nextflow.run() Slurm jobs now end with a jobby summary of every pipeline task in the batch log, with final states for failed and cancelled tasks. (#254, @kelly-sovacool)\nAdd ccbr_tools.pipeline.nextflow.cache_images() so pipelines can list or prepare container images using the detected cluster profile. (#253, @kelly-sovacool)",
+    "section": "Tools 0.7.3",
+    "text": "Tools 0.7.3\n\nWarn that ccbr_tools install is deprecated in favor of the ccbrpipeliner module release process. (#258, @kelly-sovacool)\nFix documentation links to the pre-commit hooks reference and scripts directory. (#256, @kelly-sovacool)\npipeline.nextflow.run() no longer exports SINGULARITY_CACHEDIR, leaving the container engine’s internal cache at the cluster module’s per-user default. Pipelines should set Nextflow’s libraryDir and cacheDir instead. Cluster.env_vars is now a method: call hpc.env_vars(). It no longer adds hardcoded Biowulf or FRCE PATH entries; when a pipeline launcher is called without the ccbrpipeliner module, it finds spooker next to the launcher or in the running Python environment. (#222, @kelly-sovacool)\nInstall the FNL Quarto extension from CCBR/quarto-fnl with ccbr_tools quarto-add fnl. (#210, @kelly-sovacool)\npipeline.nextflow.run() Slurm jobs now end with a jobby summary of every pipeline task in the batch log, with final states for failed and cancelled tasks. (#254, @kelly-sovacool)\nAdd ccbr_tools.pipeline.nextflow.cache_images() so pipelines can list or prepare container images using the detected cluster profile. (#253, @kelly-sovacool)",
     "crumbs": [
       "Project information",
       "Changelog"
