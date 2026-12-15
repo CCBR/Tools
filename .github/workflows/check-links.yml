@@ -19,7 +19,12 @@ jobs:
         uses: lycheeverse/lychee-action@v2
         with:
           fail: false
-          args: --verbose --no-progress --exclude-path 'src/ccbr_tools/templates/**' './**/*.md' './**/*.html' './**/*.rst'
+          # HHS returns 403 to automated requests; keep the policy link for readers.
+          args: >-
+            --verbose --no-progress
+            --exclude-path 'src/ccbr_tools/templates/**'
+            --exclude '^https://www\.hhs\.gov/vulnerability-disclosure-policy/index\.html$'
+            './**/*.md' './**/*.html' './**/*.rst'
 
       - name: Create Issue From File
         if: steps.lychee.outputs.exit_code == 2
