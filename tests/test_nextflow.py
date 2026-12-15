@@ -29,7 +29,7 @@ profiles {
     }
 }
 manifest { // pipeline metadata
-    name = 'CCBR/PIPELINE'
+    name = 'CCBR/PIPELINE' // pipeline name.
     description = "Analyze {samples} and 'reads' // locally" // comment
     homePage = "https://example.org/pipeline"
     // version = 'commented'
@@ -55,6 +55,12 @@ def test_get_manifest_skips_multiline_and_interpolated_values(tmp_path):
     config = tmp_path / "nextflow.config"
     config.write_text(
         """\
+params.description = '''
+    \\'\\'\\'
+    manifest {
+        name = 'not the real pipeline'
+    }
+'''
 manifest {
     name = 'pipeline' + suffix
     description = "Analyze ${params.samples}"

@@ -32,8 +32,12 @@ _MANIFEST_FIELD = re.compile(
 )
 
 
-def _config_line(line: str, in_block_comment: bool) -> tuple[str, int, bool]:
-    """Strip ordinary comments and count braces outside single-line strings."""
+def _config_line(
+    line: str,
+    in_block_comment: bool,
+    multiline_quote: str | None,
+) -> tuple[str, int, bool, str | None]:
+    """Strip comments and count braces outside quoted strings."""
     code = []
     depth_change = 0
     quote = None
@@ -41,6 +45,15 @@ def _config_line(line: str, in_block_comment: bool) -> tuple[str, int, bool]:
     while index < len(line):
         char = line[index]
         following = line[index + 1 : index + 2]
+        if multiline_quote:
+            if line.startswith(multiline_quote, index):
+                multiline_quote = None
+                index += 3
+            elif char == "\\":
+                index += 2
+            else:
+                index += 1
+            continue
         if in_block_comment:
             if char == "*" and following == "/":
                 in_block_comment = False
@@ -54,6 +67,10 @@ def _config_line(line: str, in_block_comment: bool) -> tuple[str, int, bool]:
                     code.append(line[index])
             elif char == quote:
                 quote = None
+        elif line.startswith(("'''", '"""'), index):
+            multiline_quote = line[index : index + 3]
+            index += 3
+            continue
         elif char in {"'", '"'}:
             quote = char
             code.append(char)
@@ -67,7 +84,7 @@ def _config_line(line: str, in_block_comment: bool) -> tuple[str, int, bool]:
             code.append(char)
             depth_change += (char == "{") - (char == "}")
         index += 1
-    return "".join(code), depth_change, in_block_comment
+    return "".join(code), depth_change, in_block_comment, multiline_quote
 
 
 def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
@@ -87,8 +104,11 @@ def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
     config_depth = 0
     in_manifest = False
     in_block_comment = False
+    multiline_quote = None
     for line in config.splitlines():
-        code, depth_change, in_block_comment = _config_line(line, in_block_comment)
+        code, depth_change, in_block_comment, multiline_quote = _config_line(
+            line, in_block_comment, multiline_quote
+        )
         if not in_manifest:
             if config_depth == 0 and _MANIFEST_BLOCK.match(code):
                 in_manifest = True
