@@ -24,7 +24,7 @@ CCBR Tools.
 If you are a member of [CCBR](https://github.com/CCBR),
 you can clone this repository to your computer or development environment.
 Otherwise, you will first need to
-[fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo)
+[fork](https://docs.github.com/en/pull-requests/how-tos/work-with-forks/fork-a-repo)
 the repo and clone your fork. You only need to do this step once.
 
 ```sh

@@ -8,7 +8,7 @@ title: "CCBR Tools 🛠️"
 {{< include docs/_badges.qmd >}}
 
 View the website for more detailed documentation:
-<https://CCBR.github.io/Tools>
+<https://ccbr.github.io/Tools/>
 
 ## Installation
 
