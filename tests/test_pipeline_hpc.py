@@ -1,5 +1,9 @@
 import io
+import os
+import subprocess
 import sys
+
+import pytest
 
 from ccbr_tools.pipeline.hpc import get_hpc, get_hpcname
 from ccbr_tools.shell import shell_run
@@ -15,7 +19,6 @@ def test_hpc_biowulf():
         "<class 'ccbr_tools.pipeline.hpc.Biowulf'>({'name': 'biowulf'"
     )
     assert "mamba activate /" in hpc.CONDA_ACTIVATE
-    assert "SINGULARITY_CACHEDIR" not in hpc.env_vars(cache_dir="/tmp/test-cache")
 
 
 def test_hpc_frce():
@@ -24,7 +27,6 @@ def test_hpc_frce():
     assert hpc
     assert hpc.name == "frce"
     assert "/mnt/projects/CCBR-Pipelines/bin" in hpc.env_vars()
-    assert "SINGULARITY_CACHEDIR" not in hpc.env_vars(cache_dir="/tmp/test-cache")
     assert hpc.singularity_sif_dir == "/mnt/projects/CCBR-Pipelines/SIFs"
     assert "mamba activate " in hpc.CONDA_ACTIVATE
 
@@ -33,6 +35,29 @@ def test_hpc_none():
     """Test hpc none."""
     hpc = get_hpc(debug=" ")
     assert not any([hpc, hpc.name, hpc.singularity_sif_dir])
+
+
+@pytest.mark.parametrize("cluster", [" ", "biowulf", "frce"])
+def test_env_vars_leave_engine_cache_unset(cluster):
+    """Cluster setup is valid shell and leaves the engine's cache to the module."""
+    hpc = get_hpc(debug=cluster)
+    env = {k: v for k, v in os.environ.items() if not k.endswith("_CACHEDIR")}
+    result = subprocess.run(
+        [
+            "bash",
+            "-eu",
+            "-c",
+            (
+                f"{hpc.env_vars()}\n"
+                'printf "%s|%s" "${SINGULARITY_CACHEDIR-unset}" "${APPTAINER_CACHEDIR-unset}"'
+            ),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    assert result.stdout == "unset|unset"
 
 
 def test_hpcname_type():

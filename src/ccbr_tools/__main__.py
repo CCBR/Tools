@@ -14,7 +14,7 @@ from .pkg_util import (
 )
 from .send_email import send_email_msg
 from .software import install as install_software
-from .templates import get_quarto_extensions, use_quarto_ext
+from .templates import use_quarto_ext
 
 all_scripts = "All installed tools:\n" + "\n".join(
     [f"  {cmd}" for cmd in get_project_scripts()]
@@ -134,19 +134,21 @@ def send_email(to_address, text, subject, attach_html, from_addr, debug):
     send_email_msg(to_address, text, subject, attach_html, from_addr, debug)
 
 
-@click.command(epilog=f"Available extensions: {', '.join(get_quarto_extensions())}")
+@click.command()
 @click.argument(
     "ext_name",
     type=str,
     required=True,
 )
-def quarto_add(ext_name):
+def quarto_add(ext_name: str):
     """
-    Add a quarto extension
+    Add a Quarto extension from the CCBR GitHub organization.
+
+    Requires Quarto on PATH and runs `quarto add CCBR/quarto-{ext_name}`.
 
     \b
     Arguments:
-        ext_name    The name of the extension in ccbr_tools
+        ext_name    The name of the extension (e.g. "fnl" for CCBR/quarto-fnl)
 
     \b
     Examples:

@@ -55,7 +55,7 @@ ccbr_tools --help
 
     Commands:
       send-email  Send an email (works on biowulf)
-      quarto-add  Add a quarto extension
+      quarto-add  Add a Quarto extension from the CCBR GitHub organization.
       install     Install a specific version of a CCBR software package,...
       cite        Print the citation in the desired format
       version     Print the version of ccbr_tools
@@ -113,6 +113,9 @@ version.groupdict()
 
 View the [API reference](https://ccbr.github.io/Tools/reference/) for
 more information.
+
+For advanced workflow execution, see the [Nextflow runner
+guide](https://ccbr.github.io/Tools/nextflow.html).
 
 ## CLI Utilities
 
@@ -181,7 +184,7 @@ guidelines](https://CCBR.github.io/Tools/CONTRIBUTING).
 Please cite this software if you use it in a publication:
 
 > Sovacool K., Koparde V., Kuhn S., Tandon M., and Huse S. (2026). CCBR
-> Tools: Utilities for CCBR Bioinformatics Software (version v0.7.0).
+> Tools: Utilities for CCBR Bioinformatics Software (version v0.7.2).
 > DOI: 10.5281/zenodo.13377166 URL: https://ccbr.github.io/Tools/
 
 ### Bibtex entry
@@ -190,7 +193,7 @@ Please cite this software if you use it in a publication:
 @misc{YourReferenceHere,
 author = {Sovacool, Kelly and Koparde, Vishal and Kuhn, Skyler and Tandon, Mayank and Huse, Susan},
 doi = {10.5281/zenodo.13377166},
-month = {6},
+month = {11},
 title = {CCBR Tools: Utilities for CCBR Bioinformatics Software},
 url = {https://ccbr.github.io/Tools/},
 year = {2026}

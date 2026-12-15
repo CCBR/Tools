@@ -22,8 +22,7 @@ class Cluster:
         modules (dict): A dictionary containing the modules installed on the cluster.
             The keys are the module names and the values are the corresponding versions.
         singularity_sif_dir (str): The directory where Singularity SIF files are stored.
-        env_vars (callable): A method that returns the environment variables to set on
-            the cluster.
+        env_vars (callable): A method that returns shell commands to set up the cluster environment.
     """
 
     SPOOK_DIR = pathlib.Path("/tmp/spook")
@@ -31,27 +30,20 @@ class Cluster:
     def __init__(self):
         self.name = None
 
-    def env_vars(
-        self, output_dir: str | None = None, cache_dir: str | None = None
-    ) -> str:
-        """Return shell exports for the cluster environment.
+    def env_vars(self) -> str:
+        """Return shell commands that set up the cluster environment.
 
-        Args:
-            output_dir (str | None): Directory used to derive the default
-                Singularity cache directory.
-            cache_dir (str | None): Explicit Singularity cache directory.
+        The container engine's internal cache (``APPTAINER_CACHEDIR`` or
+        ``SINGULARITY_CACHEDIR``) is intentionally left at the cluster module's
+        per-user default. Pipelines configure Nextflow's shared image library
+        (``libraryDir``) and writable image cache (``cacheDir``) instead.
+        Use the ``env`` argument of `~ccbr_tools.pipeline.nextflow.run` to
+        override environment variables for a specific run.
 
         Returns:
-            str: Shell commands that export the required environment variables.
+            str: Shell commands to run before launching a pipeline.
         """
-        environment_variables = ""
-        # environment_variables = "\n".join(
-        #     (
-        #         "export SINGULARITY_CACHEDIR="
-        #         f"{get_singularity_cachedir(output_dir, cache_dir)}",
-        #     )
-        # )
-        return environment_variables
+        return ""
 
     def __repr__(self):
         dict_with_props = dict(
@@ -97,8 +89,7 @@ class Biowulf(Cluster):
         name (str): The name of the cluster.
         modules (dict): A dictionary mapping module names to their corresponding commands.
         singularity_sif_dir (str): The directory path for Singularity SIF files.
-        env_vars (callable): A method that returns the environment variables to set on
-            the cluster.
+        env_vars (callable): A method that returns shell commands to set up the cluster environment.
     """
 
     GROUP = "CCBR_Pipeliner"
@@ -111,26 +102,17 @@ class Biowulf(Cluster):
         super().__init__()
         self.name = "biowulf"
 
-    def env_vars(
-        self, output_dir: str | None = None, cache_dir: str | None = None
-    ) -> str:
-        """Return shell exports for the Biowulf environment.
-
-        Args:
-            output_dir (str | None): Directory used to derive the default
-                Singularity cache directory.
-            cache_dir (str | None): Explicit Singularity cache directory.
-
-        Returns:
-            str: Shell commands that export the required environment variables.
-        """
-        environment_variables = "\n".join(
-            (
-                super().env_vars(output_dir=output_dir, cache_dir=cache_dir),
-                'if ! command -v spooker 2>&1 >/dev/null; then export PATH="$PATH:/data/CCBR_Pipeliner/Tools/ccbr_tools/v0.7/bin/"; fi',
+    def env_vars(self) -> str:
+        """Return shell commands that set up the Biowulf environment."""
+        return "\n".join(
+            filter(
+                None,
+                (
+                    super().env_vars(),
+                    'if ! command -v spooker 2>&1 >/dev/null; then export PATH="$PATH:/data/CCBR_Pipeliner/Tools/ccbr_tools/v0.7/bin/"; fi',
+                ),
             )
         )
-        return environment_variables
 
     # def spook(self, file, subdir=None):
     #     dest_dir = self.SPOOK_DIR / subdir if subdir else self.SPOOK_DIR
@@ -152,8 +134,7 @@ class FRCE(Cluster):
         name (str): The name of the cluster.
         modules (dict): A dictionary mapping module names to their corresponding commands.
         singularity_sif_dir (str): The directory path for Singularity SIF files.
-        env_vars (callable): A method that returns the environment variables to set on
-            the cluster.
+        env_vars (callable): A method that returns shell commands to set up the cluster environment.
     """
 
     GROUP = "nci-frederick-ccbr-pipelines"
@@ -168,26 +149,17 @@ class FRCE(Cluster):
         super().__init__()
         self.name = "frce"
 
-    def env_vars(
-        self, output_dir: str | None = None, cache_dir: str | None = None
-    ) -> str:
-        """Return shell exports for the FRCE environment.
-
-        Args:
-            output_dir (str | None): Directory used to derive the default
-                Singularity cache directory.
-            cache_dir (str | None): Explicit Singularity cache directory.
-
-        Returns:
-            str: Shell commands that export the required environment variables.
-        """
-        environment_variables = "\n".join(
-            (
-                super().env_vars(output_dir=output_dir, cache_dir=cache_dir),
-                "export PATH=${PATH}:/mnt/projects/CCBR-Pipelines/bin",
+    def env_vars(self) -> str:
+        """Return shell commands that set up the FRCE environment."""
+        return "\n".join(
+            filter(
+                None,
+                (
+                    super().env_vars(),
+                    "export PATH=${PATH}:/mnt/projects/CCBR-Pipelines/bin",
+                ),
             )
         )
-        return environment_variables
 
 
 class GitHubActions(Cluster):
