@@ -1,6 +1,7 @@
 ## Tools development version
 
 - `pipeline.nextflow.run()` Slurm jobs now end with a `jobby` summary of every pipeline task in the batch log, with final states for failed and cancelled tasks. (#254, @kelly-sovacool)
+- Add `ccbr_tools.pipeline.nextflow.cache_images()` so pipelines can list or prepare container images using the detected cluster profile. (#253, @kelly-sovacool)
 
 ## Tools 0.7.2
 

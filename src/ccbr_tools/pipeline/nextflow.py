@@ -6,8 +6,11 @@ Functions:
     Initialize the launch directory by copying the system default config files.
 - run(nextfile_path, mode="local", **kwargs)
     Run a Nextflow workflow.
+- cache_images(nextfile_path, **kwargs)
+    List or prepare a workflow's container images.
 """
 
+import json
 import os
 import pathlib
 import re
@@ -28,6 +31,77 @@ def init(output, repo_base, pipeline_name="pipeline"):
     (output_dir / "log/").mkdir(parents=True, exist_ok=True)
     paths = ("nextflow.config", "conf/", "assets/")
     copy_config(paths, repo_base=repo_base, outdir=output_dir)
+
+
+def cache_images(
+    nextfile_path: str | os.PathLike[str],
+    *,
+    profile: str | None = None,
+    destination: str | os.PathLike[str] | None = None,
+    dry_run: bool = False,
+) -> list[str]:
+    """Return sorted, unique container references or resolved image paths.
+
+    Nextflow and the selected container engine must be available on PATH.
+    By default, use the detected Biowulf or FRCE profile, or ``singularity``
+    elsewhere. Pass ``profile`` to select a different profile explicitly.
+    When ``dry_run`` is true, list image references without pulling them;
+    otherwise, let Nextflow reuse or pull images and report their paths.
+    ``destination`` is passed as ``--sif_cache``: the pipeline must map this
+    parameter to the Nextflow image cache. It does not set the engine's
+    internal download cache or bypass the shared image library.
+
+    Raises:
+        OSError: Nextflow could not be started.
+        RuntimeError: Inspection failed or did not return valid container data.
+    """
+    if profile is None:
+        cluster = get_hpc()
+        profile = (
+            cluster.name
+            if cluster and cluster.name in {"biowulf", "frce"}
+            else "singularity"
+        )
+    command = [
+        "nextflow",
+        "inspect",
+        os.fspath(nextfile_path),
+        "-profile",
+        profile,
+        "-format",
+        "json",
+    ]
+    if destination is not None:
+        cache_dir = pathlib.Path(destination).expanduser().resolve()
+        command.append(f"--sif_cache={cache_dir}")
+    if not dry_run:
+        command.append("-concretize")
+
+    try:
+        result = subprocess.run(command, check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as error:
+        # Nextflow can report an error on stdout instead of stderr.
+        detail = "\n".join(filter(None, (error.stderr, error.stdout))).strip()
+        raise RuntimeError(f"Nextflow inspection failed: {detail or error}") from error
+
+    try:
+        processes = json.loads(result.stdout)["processes"]
+        if not isinstance(processes, list):
+            raise TypeError("expected a list of processes")
+        images = set()
+        for process in processes:
+            if not isinstance(process, dict):
+                raise TypeError("expected a process object")
+            image = process.get("container")
+            if image is not None and not isinstance(image, str):
+                raise TypeError("expected a container reference string")
+            if image:
+                images.add(image)
+    except (ValueError, KeyError, TypeError) as error:
+        raise RuntimeError(f"Invalid Nextflow inspection output: {error}") from error
+    if not images:
+        raise RuntimeError("Nextflow inspection did not report any containers.")
+    return sorted(images)
 
 
 def _prepare_args(
