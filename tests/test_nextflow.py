@@ -74,7 +74,7 @@ manifest {
         .toUpperCase()
     description = 'computed'
         /* explanation */ ?.trim()
-    version = '1.2.3'
+    version = '1.2.3' // release notes: https://example.org/releases/1.2.3
 }
 """,
         encoding="utf-8",

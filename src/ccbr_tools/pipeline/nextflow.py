@@ -23,9 +23,10 @@ from ..templates import use_template
 from .hpc import Cluster, get_hpc
 from .util import copy_config
 
+_CONFIG_COMMENT = r"//[^\n]*|/\*.*?(?:\*/|\Z)"
 _CONFIG_TOKEN = re.compile(
-    r"""
-    //[^\n]* | /\*.*?(?:\*/|\Z)
+    _CONFIG_COMMENT
+    + r"""
     | \$/ (?: \$[$/] | (?!\$[$/]|/\$). )* /\$
     # A slash after an expression opener can begin a string, not division.
     | (?:[=~(:,?\[]|\breturn\b)\s*/(?![/*])(?:\\/|[^/\\]|\\(?!/))*/
@@ -39,9 +40,13 @@ _CONFIG_TOKEN = re.compile(
     """,
     re.MULTILINE | re.DOTALL | re.VERBOSE,
 )
-_CONTINUED_ASSIGNMENT = re.compile(
-    r"(?:\s|//[^\n]*|/\*(?:[^*]|\*(?!/))*\*/)*(?:[?*]?\.|::)"
-)
+_CONFIG_TRIVIA = re.compile(r"\s+|" + _CONFIG_COMMENT, re.DOTALL)
+
+
+def _assignment_continues(config: str, offset: int) -> bool:
+    while trivia := _CONFIG_TRIVIA.match(config, offset):
+        offset = trivia.end()
+    return config.startswith((".", "?.", "*.", "::"), offset)
 
 
 def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
@@ -73,7 +78,7 @@ def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
                 return fields
         elif in_manifest and depth == 1 and (key := token["key"]) is not None:
             value = token["value"]
-            if _CONTINUED_ASSIGNMENT.match(config, token.end()):
+            if _assignment_continues(config, token.end()):
                 continue
             if token["quote"] == '"' and re.search(r"\$(?:\{|[A-Za-z_])", value):
                 continue
