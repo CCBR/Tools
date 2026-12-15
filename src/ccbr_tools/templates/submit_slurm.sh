@@ -15,4 +15,16 @@ if (( ${{#modules[@]}} )); then
 fi
 {ENV_VARS}
 
-{RUN_COMMAND}
+status=0
+{RUN_COMMAND} || status=$?
+
+# Summarize Slurm jobs after Nextflow exits so cancelled tasks have final states.
+nextflow_log="${{NXF_LOG_FILE:-.nextflow.log}}"
+if ! command -v jobby >/dev/null 2>&1; then
+    echo "Skipping jobby: command not found" >&2
+elif [[ ! -f "$nextflow_log" ]]; then
+    echo "Skipping jobby: Nextflow log not found at $nextflow_log" >&2
+else
+    jobby "$nextflow_log" --include-completed || echo "jobby exited with status $?" >&2
+fi
+exit "$status"
