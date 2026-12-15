@@ -463,8 +463,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#preparing-container-images" id="toc-preparing-container-images" class="nav-link active" data-scroll-target="#preparing-container-images">Preparing container images</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/CCBR/Tools/edit/main/nextflow.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/CCBR/Tools/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -509,8 +515,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>preview=False</code> disables the automatic preflight preview; an explicit <code>-preview</code> always runs locally without submitting a job, even in SLURM mode. <code>debug=True</code> prints commands and writes any submission script without launching processes. Generic SLURM clusters are supported without a recognized cluster profile. Module loading and cluster environment defaults apply only on recognized clusters; use <code>hpc_modules=""</code> to disable module loading there. SLURM logs go to <code>log/slurm_%j.log</code>.</p>
 <p>The runner adds <code>-resume</code> unless a session is supplied (<code>-resume SESSION</code> or <code>-resume=SESSION</code>). <code>force_all=True</code> removes either form. Profiles from repeated <code>-profile</code> or <code>-profile=...</code> options are merged with the cluster and execution-mode profiles. Malformed profile lists raise <code>ValueError</code>.</p>
 <p>Preview, workflow, and submission failures raise <code>subprocess.CalledProcessError</code>. With <code>wait=True</code>, <code>sbatch --wait</code> also reports driver job failure; without it, successful submission does not imply workflow completion. Module and environment setup failures stop execution instead of being hidden by a later command.</p>
+<section id="preparing-container-images" class="level2">
+<h2 class="anchored" data-anchor-id="preparing-container-images">Preparing container images</h2>
+<p>Call <code>ccbr_tools.pipeline.nextflow.cache_images()</code> from a pipeline’s <code>cache</code> subcommand. It returns sorted, unique image references with <code>dry_run=True</code>, or the local image paths reported by Nextflow otherwise. It doesn’t print the results itself.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ccbr_tools.pipeline.nextflow <span class="im">import</span> cache_images</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>images <span class="op">=</span> cache_images(<span class="st">"/path/to/main.nf"</span>, dry_run<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Load Nextflow and the container engine before calling. The helper uses the detected <code>biowulf</code> or <code>frce</code> profile, or <code>singularity</code> on other systems. Pass <code>profile=</code> if the pipeline uses different profiles. Nextflow resolves images using the selected profile’s library and cache and only pulls missing images when not doing a dry run. Pass <code>destination=</code> to override the writable Nextflow image cache if the pipeline maps <code>--sif_cache</code> to its engine’s <code>cacheDir</code>. This does not change library lookup or the engine’s internal cache.</p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1057,7 +1071,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/CCBR/Tools/edit/main/nextflow.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/CCBR/Tools/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/CCBR/Tools/edit/main/nextflow.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/CCBR/Tools/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       &nbsp;
     </div>

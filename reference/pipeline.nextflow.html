@@ -591,6 +591,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#functions" id="toc-functions" class="nav-link" data-scroll-target="#functions">Functions</a>
   <ul class="collapse">
+  <li><a href="#ccbr_tools.pipeline.nextflow.cache_images" id="toc-ccbr_tools.pipeline.nextflow.cache_images" class="nav-link" data-scroll-target="#ccbr_tools.pipeline.nextflow.cache_images">cache_images</a></li>
   <li><a href="#ccbr_tools.pipeline.nextflow.init" id="toc-ccbr_tools.pipeline.nextflow.init" class="nav-link" data-scroll-target="#ccbr_tools.pipeline.nextflow.init">init</a></li>
   <li><a href="#ccbr_tools.pipeline.nextflow.run" id="toc-ccbr_tools.pipeline.nextflow.run" class="nav-link" data-scroll-target="#ccbr_tools.pipeline.nextflow.run">run</a></li>
   </ul></li>
@@ -612,6 +613,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>init(output, pipeline_name=‘pipeline’, **kwargs) Initialize the launch directory by copying the system default config files.</li>
 <li>run(nextfile_path, mode=“local”, **kwargs) Run a Nextflow workflow.</li>
+<li>cache_images(nextfile_path, **kwargs) List or prepare a workflow’s container images.</li>
 </ul>
 <section id="functions" class="level2">
 <h2 class="anchored" data-anchor-id="functions">Functions</h2>
@@ -624,40 +626,80 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
+<td><a href="#ccbr_tools.pipeline.nextflow.cache_images">cache_images</a></td>
+<td>Return sorted, unique container references or resolved image paths.</td>
+</tr>
+<tr class="even">
 <td><a href="#ccbr_tools.pipeline.nextflow.init">init</a></td>
 <td>Initialize the launch directory by copying the system default config files</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><a href="#ccbr_tools.pipeline.nextflow.run">run</a></td>
 <td>Runs a Nextflow workflow with support for local or SLURM (HPC) execution modes.</td>
 </tr>
 </tbody>
 </table>
+<section id="ccbr_tools.pipeline.nextflow.cache_images" class="level3">
+<h3 class="anchored" data-anchor-id="ccbr_tools.pipeline.nextflow.cache_images">cache_images</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pipeline.nextflow.cache_images(</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    nextfile_path,</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    profile<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    destination<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    dry_run<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Return sorted, unique container references or resolved image paths.</p>
+<p>Nextflow and the selected container engine must be available on PATH. By default, use the detected Biowulf or FRCE profile, or <code>singularity</code> elsewhere. Pass <code>profile</code> to select a different profile explicitly. When <code>dry_run</code> is true, list image references without pulling them; otherwise, let Nextflow reuse or pull images and report their paths. <code>destination</code> is passed as <code>--sif_cache</code>: the pipeline must map this parameter to the Nextflow image cache. It does not set the engine’s internal download cache or bypass the shared image library.</p>
+<section id="raises" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h4>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td><a href="https://docs.python.org/3/builtins/exceptions.html#OSError">OSError</a></td>
+<td>Nextflow could not be started.</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><a href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError">RuntimeError</a></td>
+<td>Inspection failed or did not return valid container data.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
 <section id="ccbr_tools.pipeline.nextflow.init" class="level3">
 <h3 class="anchored" data-anchor-id="ccbr_tools.pipeline.nextflow.init">init</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>pipeline.nextflow.init(output, repo_base, pipeline_name<span class="op">=</span><span class="st">'pipeline'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pipeline.nextflow.init(output, repo_base, pipeline_name<span class="op">=</span><span class="st">'pipeline'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Initialize the launch directory by copying the system default config files</p>
 </section>
 <section id="ccbr_tools.pipeline.nextflow.run" class="level3">
 <h3 class="anchored" data-anchor-id="ccbr_tools.pipeline.nextflow.run">run</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pipeline.nextflow.run(</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    nextfile_path,</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    mode<span class="op">=</span><span class="st">'local'</span>,</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    force_all<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    pipeline_name<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    nextflow_args<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    debug<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    hpc<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    hpc_modules<span class="op">=</span><span class="st">'nextflow'</span>,</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    hpc_walltime<span class="op">=</span><span class="st">'1-00:00:00'</span>,</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    hpc_memory<span class="op">=</span><span class="st">'1G'</span>,</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>,</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    cwd<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    preview<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    hpc_partition<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    env<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pipeline.nextflow.run(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    nextfile_path,</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    mode<span class="op">=</span><span class="st">'local'</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    force_all<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    pipeline_name<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    nextflow_args<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    debug<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    hpc<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    hpc_modules<span class="op">=</span><span class="st">'nextflow'</span>,</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    hpc_walltime<span class="op">=</span><span class="st">'1-00:00:00'</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    hpc_memory<span class="op">=</span><span class="st">'1G'</span>,</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>,</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    cwd<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    preview<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    hpc_partition<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    env<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Runs a Nextflow workflow with support for local or SLURM (HPC) execution modes.</p>
 <section id="parameters" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters">Parameters</h4>
