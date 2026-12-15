@@ -1,5 +1,7 @@
 ## Tools development version
 
+- `pipeline.nextflow.run()` Slurm jobs now end with a `jobby` summary of every pipeline task in the batch log, with final states for failed and cancelled tasks. (#254, @kelly-sovacool)
+
 ## Tools 0.7.2
 
 - `pipeline.nextflow.run()` improvements (#246, @kelly-sovacool)
