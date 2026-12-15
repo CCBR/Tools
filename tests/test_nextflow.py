@@ -62,6 +62,7 @@ params.description = '''
     }
 '''
 manifest {
+    name = 'prefix' + 'suffix'
     name = 'pipeline' + suffix
     description = "Analyze ${params.samples}"
     homePage = 'https://example.org/pipeline'
@@ -81,6 +82,27 @@ def test_get_manifest_missing_or_unclosed(tmp_path):
     config.write_text("manifest {\n    name = 'pipeline'\n", encoding="utf-8")
     with pytest.raises(ValueError, match="Unclosed manifest block"):
         get_manifest(config)
+    config.write_text(
+        "manifest {}\nparams {\n    name = 'not a manifest'\n}\n", encoding="utf-8"
+    )
+    assert get_manifest(config) == {}
+
+
+def test_get_manifest_skips_multiline_chained_literals(tmp_path):
+    config = tmp_path / "nextflow.config"
+    config.write_text(
+        """\
+manifest {
+    name = 'pipeline'
+        .toUpperCase()
+    description = 'computed'
+        /* explanation */ ?.trim()
+    version = '1.2.3'
+}
+""",
+        encoding="utf-8",
+    )
+    assert get_manifest(config) == {"version": "1.2.3"}
 
 
 @pytest.mark.parametrize(

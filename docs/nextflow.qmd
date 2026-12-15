@@ -10,7 +10,8 @@ without starting Nextflow. It reads top-level fields written as single-line
 quoted strings without escapes or interpolation, and ignores ordinary comments
 and nested blocks. Multiline strings are skipped without being evaluated. It
 does not evaluate Groovy expressions or apply included configuration or
-profiles; unsupported field syntax is omitted.
+profiles. Other Groovy constructs, including slashy strings, are not parsed;
+unsupported field syntax is omitted.
 
 ## Running workflows
 

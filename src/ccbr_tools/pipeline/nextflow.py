@@ -26,7 +26,7 @@ from .util import copy_config
 _MANIFEST_BLOCK = re.compile(r"^\s*manifest\s*\{")
 _MANIFEST_FIELD = re.compile(
     r"""^\s*(?P<key>[A-Za-z_]\w*)\s*=\s*
-    (?P<quote>['"])(?P<value>[^\\\n]*?)(?P=quote)\s*$
+    (?P<quote>['"])(?P<value>(?:(?!(?P=quote))[^\\\n])*)(?P=quote)\s*$
     """,
     re.VERBOSE,
 )
@@ -93,7 +93,7 @@ def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
     Supports top-level fields written as single-line, single- or double-quoted
     assignments without escapes or interpolation. Ordinary ``//`` and ``/* */``
     comments and nested blocks are ignored. This is not a Groovy parser and
-    does not resolve includes or profiles.
+    does not evaluate other Groovy syntax or resolve includes or profiles.
 
     Returns an empty dict if there is no supported manifest. Read errors
     propagate; an unclosed manifest block raises ``ValueError``.
@@ -105,6 +105,7 @@ def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
     in_manifest = False
     in_block_comment = False
     multiline_quote = None
+    pending_field = None
     for line in config.splitlines():
         code, depth_change, in_block_comment, multiline_quote = _config_line(
             line, in_block_comment, multiline_quote
@@ -113,15 +114,26 @@ def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
             if config_depth == 0 and _MANIFEST_BLOCK.match(code):
                 in_manifest = True
                 depth = depth_change
+                if depth == 0:
+                    return fields
             else:
                 config_depth += depth_change
             continue
+        stripped = code.strip()
+        if pending_field and stripped:
+            if not stripped.startswith(
+                (".", "?.", "*.", "::", "+", "-", "*", "/", "%", "&&", "||")
+            ):
+                fields[pending_field[0]] = pending_field[1]
+            pending_field = None
         if depth == 1 and (match := _MANIFEST_FIELD.fullmatch(code)):
             value = match["value"]
             if match["quote"] == "'" or not re.search(r"\$(?:\{|[A-Za-z_])", value):
-                fields[match["key"]] = value
+                pending_field = (match["key"], value)
         depth += depth_change
         if depth == 0:
+            if pending_field:
+                fields[pending_field[0]] = pending_field[1]
             return fields
     if in_manifest:
         raise ValueError(f"Unclosed manifest block in {config_path}")
