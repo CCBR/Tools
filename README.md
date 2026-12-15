@@ -85,8 +85,9 @@ Add the hooks to your `.pre-commit-config.yaml` file:
     - id: sync-nextflow-version
 ```
 
-View the [reference guide on pre-commit hooks](https://ccbr.github.io/Tools/reference/hooks.html)
-for more information.
+View the [reference guide on pre-commit
+hooks](https://ccbr.github.io/Tools/reference/hooks.html) for more
+information.
 
 ### Python
 
