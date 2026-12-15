@@ -48,3 +48,24 @@ Preview, workflow, and submission failures raise `subprocess.CalledProcessError`
 With `wait=True`, `sbatch --wait` also reports driver job failure; without it,
 successful submission does not imply workflow completion. Module and environment
 setup failures stop execution instead of being hidden by a later command.
+
+## Preparing container images
+
+Call `ccbr_tools.pipeline.nextflow.cache_images()` from a pipeline's `cache`
+subcommand. It returns sorted, unique image references with `dry_run=True`,
+or the local image paths reported by Nextflow otherwise. It doesn't print the
+results itself.
+
+```python
+from ccbr_tools.pipeline.nextflow import cache_images
+
+images = cache_images("/path/to/main.nf", dry_run=True)
+```
+
+Load Nextflow and the container engine before calling. The helper uses the
+detected `biowulf` or `frce` profile, or `singularity` on other systems.
+Pass `profile=` if the pipeline uses different profiles. Nextflow resolves
+images using the selected profile's library and cache and only pulls missing
+images when not doing a dry run. Pass `destination=` to override the writable
+Nextflow image cache if the pipeline maps `--sif_cache` to its engine's
+`cacheDir`. This does not change library lookup or the engine's internal cache.
