@@ -811,7 +811,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li>Constructs the Nextflow command with appropriate arguments and profiles.</li>
 <li>Adds or removes the ‘-resume’ flag based on force_all.</li>
-<li>For SLURM mode, generates a SLURM submission script and submits it via sbatch.</li>
+<li>For SLURM mode, submits a driver via sbatch with ANSI logging disabled by default. An explicit Nextflow ANSI flag overrides the default.</li>
 <li>For local mode, optionally loads modules and environment variables before running Nextflow.</li>
 <li>Shows a preview of the pipeline execution before running.</li>
 <li>Supports generic SLURM clusters without requiring a recognized HPC environment.</li>
