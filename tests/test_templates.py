@@ -1,5 +1,4 @@
 import os
-import pathlib
 import subprocess
 
 import pytest
@@ -169,22 +168,13 @@ def test_use_template_blanks(tmp_path):
     assert str(exc_info.value) == "'MEMORY'"
 
 
-def test_use_quarto_ext(tmp_path):
-    """Test use quarto ext."""
-    current_wd = pathlib.Path.cwd()
-    try:
-        os.chdir(tmp_path)
+def test_use_quarto_ext_error(tmp_path, monkeypatch):
+    """Propagate a failure from the Quarto executable."""
+    quarto = tmp_path / "quarto"
+    quarto.write_text("#!/bin/sh\nexit 3\n")
+    quarto.chmod(0o755)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+
+    with pytest.raises(subprocess.CalledProcessError) as exc_info:
         use_quarto_ext("fnl")
-        ext_dir = pathlib.Path("_extensions") / "fnl"
-        assert ext_dir.is_dir()
-        assert len(os.listdir(ext_dir)) > 1
-        assert (ext_dir / "_extension.yml").is_file()
-    finally:
-        os.chdir(current_wd)
-
-
-def test_use_quarto_ext_error():
-    """Test use quarto ext error."""
-    with pytest.raises(FileNotFoundError) as exc_info:
-        use_quarto_ext("not_a_real_extension")
-    assert str(exc_info.value).startswith("not_a_real_extension does not exist")
+    assert exc_info.value.returncode == 3

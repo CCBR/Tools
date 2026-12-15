@@ -15,7 +15,11 @@ Template files for CCBR Tools.
 
 Quarto HTML format with FNL branding guidelines
 
-First run `ccbr_tools quarto-add fnl`, then modify your `_quarto.yml` file with the following:
+In an existing Quarto project, run `ccbr_tools quarto-add fnl` (which runs
+`quarto add CCBR/quarto-fnl`), then modify your `_quarto.yml` as shown below.
+This requires Quarto on your PATH and network access to GitHub.
+To start a new document with example content instead, run
+`quarto use template CCBR/quarto-fnl`.
 
 ```yaml
 website:
@@ -32,8 +36,7 @@ format: fnl-html
 """
 
 import importlib.resources
-import pathlib
-import shutil
+import subprocess
 
 
 def read_template(template_name):
@@ -80,9 +83,9 @@ def use_template(template_name, output_filepath=None, **kwargs: str):
         outfile.write(template_str.format(**kwargs))
 
 
-def get_quarto_extensions():
+def get_quarto_extensions() -> list[str]:
     """
-    List quarto extensions in this package
+    List Quarto extensions documented by CCBR Tools.
 
     Returns:
         extensions (list): List of quarto extension names to use with [](`~ccbr_tools.templates.use_quarto_ext`)
@@ -93,29 +96,26 @@ def get_quarto_extensions():
         get_quarto_extensions()
         ```
     """
-    ext_dir = importlib.resources.files(__package__) / "_extensions"
-    quarto_extensions = ext_dir.glob("*/_extension.yml")
-    return [ext.parent.name for ext in quarto_extensions]
+    return ["fnl"]
 
 
-def use_quarto_ext(ext_name):
+def use_quarto_ext(ext_name: str) -> None:
     """
-    Use a Quarto extension
+    Use a Quarto extension from the CCBR GitHub organization.
+
+    Runs `quarto add CCBR/quarto-{ext_name}` in the current directory.
 
     Args:
-        ext_name (str): The name of the extension in ccbr_tools
+        ext_name (str): The name of the Quarto extension (e.g. "fnl" for CCBR/quarto-fnl).
+
+    Raises:
+        FileNotFoundError: If Quarto is not installed or is not on PATH.
+        subprocess.CalledProcessError: If the quarto command fails.
 
     Examples:
         >>> use_quarto_ext("fnl")
     """
-    ext_dir = importlib.resources.files(__package__) / "_extensions"
-    template_dir = ext_dir / ext_name
-    if not template_dir.exists() and not (template_dir / "_extension.yml").is_file():
-        raise FileNotFoundError(
-            f"{ext_name} does not exist. Available extensions: {', '.join(get_quarto_extensions())}"
-        )
-    out_dir = pathlib.Path("_extensions")
-    if not out_dir.exists():
-        out_dir.mkdir()
-    shutil.copytree(template_dir, out_dir / ext_name, dirs_exist_ok=True)
-    print(f"Copied {ext_name} to {out_dir}")
+    subprocess.run(
+        ["quarto", "add", f"CCBR/quarto-{ext_name}"],
+        check=True,
+    )
