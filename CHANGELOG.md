@@ -1,5 +1,7 @@
 ## Tools development version
 
+- Disable ANSI progress logging by default in Nextflow Slurm batch jobs to keep their logs readable. (#263, @kelly-sovacool)
+
 ## Tools 0.7.3
 
 - Warn that `ccbr_tools install` is deprecated in favor of the `ccbrpipeliner` module release process. (#258, @kelly-sovacool)

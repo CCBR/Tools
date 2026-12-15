@@ -395,6 +395,7 @@ def test_slurm_options_and_explicit_preview(tmp_path, monkeypatch):
     )
     process.assert_called_once()
     assert process.call_args.args[0][:2] == ["bash", "-c"]
+    assert "-ansi-log" not in process.call_args.args[0][2]
 
 
 @pytest.mark.parametrize("preview", [True, False])
@@ -444,7 +445,17 @@ def test_slurm_script_execution(tmp_path, monkeypatch):
         env={"CACHE": "cache with spaces; $HOME"},
     )
     assert json.loads((tmp_path / "driver.json").read_text()) == [
-        ["run", "main file.nf", "--value", "--foo bar", "-resume", "-profile", "slurm"],
+        [
+            "run",
+            "main file.nf",
+            "--value",
+            "--foo bar",
+            "-resume",
+            "-profile",
+            "slurm",
+            "-ansi-log",
+            "false",
+        ],
         "cache with spaces; $HOME",
     ]
     with pytest.raises(subprocess.CalledProcessError) as error:
@@ -459,6 +470,29 @@ def test_slurm_script_execution(tmp_path, monkeypatch):
             env={"CACHE": "test"},
         )
     assert error.value.returncode == 9
+
+
+@pytest.mark.parametrize(
+    "ansi_args",
+    [
+        ["-ansi-log", "true"],
+        ["-ansi-log=true"],
+        ["-ansi"],
+        ["-ansi=true"],
+    ],
+)
+def test_slurm_preserves_explicit_ansi_logging(tmp_path, ansi_args):
+    run(
+        "main.nf",
+        cwd=tmp_path,
+        mode="slurm",
+        hpc=Cluster(),
+        debug=True,
+        nextflow_args=ansi_args,
+    )
+    script = (tmp_path / "submit_slurm.sh").read_text()
+    assert f"nextflow run main.nf {' '.join(ansi_args)} " in script
+    assert "-ansi-log false" not in script
 
 
 def test_setup_failure_stops_execution(tmp_path):
