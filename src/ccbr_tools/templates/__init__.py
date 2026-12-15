@@ -3,7 +3,9 @@ Template files for CCBR Tools.
 
 ### Templates
 
-- `submit_slurm.sh` -- slurm submission script template
+- `submit_slurm.sh` -- slurm submission script template. After `RUN_COMMAND`
+  exits, `jobby` summarizes the Slurm jobs in `WORKFLOW_LOG`, a Bash expression
+  for the Nextflow or Snakemake log path. Leave `WORKFLOW_LOG` empty to skip `jobby`.
 - `mkdocs-fnl` - theme for websites built with mkdocs material.
 - `pkgdown-fnl` - theme for R package websites built with pkgdown.
 
@@ -69,7 +71,7 @@ def use_template(template_name, output_filepath=None, **kwargs: str):
         IOError: If there is an error writing the output file.
 
     Examples:
-       >>> use_template("submit_slurm.sh", output_filepath="./submit_slurm.sh", MEMORY='1G', WALLTIME="1-00:00:00", PIPELINE="CCBR_nxf", MODULES="ccbrpipeliner nextflow", ENV_VARS="", RUN_COMMAND="nextflow run main.nf -stub")
+       >>> use_template("submit_slurm.sh", output_filepath="./submit_slurm.sh", MEMORY='1G', WALLTIME="1-00:00:00", PIPELINE="CCBR_nxf", MODULES="ccbrpipeliner nextflow", ENV_VARS="", RUN_COMMAND="nextflow run main.nf -stub", WORKFLOW_LOG=".nextflow.log")
     """
     template_str = read_template(template_name)
     if not output_filepath:

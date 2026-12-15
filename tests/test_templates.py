@@ -27,6 +27,7 @@ def test_use_template(tmp_path):
         MODULES="ccbrpipeliner nextflow",
         ENV_VARS="export HELLO=WORLD",
         RUN_COMMAND="nextflow run main.nf -stub",
+        WORKFLOW_LOG=".nextflow.log",
     )
     template_str = out_filepath.read_text()
     assert '#SBATCH -J "CCBR_nxf"' in template_str
@@ -37,33 +38,43 @@ def test_use_template(tmp_path):
     assert "nextflow run main.nf -stub" in template_str
 
 
-@pytest.mark.parametrize(
-    ("nextflow_status", "jobby_status"), [(0, 0), (3, 0), (0, 5), (3, 5)]
-)
-def test_submit_slurm_runs_jobby_after_nextflow(
-    tmp_path, nextflow_status, jobby_status
-):
-    """Test that jobby summarizes the run without changing its exit status."""
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    for name, body in {
-        "nextflow": f"echo nextflow >> calls.txt\n"
-        f"echo '[Task submitter] > jobId: 1;' > custom.log\nexit {nextflow_status}",
-        "jobby": f'echo "jobby $*" >> calls.txt\nexit {jobby_status}',
-    }.items():
-        exe = bin_dir / name
-        exe.write_text(f"#!/usr/bin/env bash\n{body}\n")
-        exe.chmod(0o755)
+def render_submit_slurm(tmp_path, run_command, workflow_log):
+    """Render submit_slurm.sh for running in tmp_path."""
     script = tmp_path / "submit_slurm.sh"
     use_template(
         "submit_slurm.sh",
         output_filepath=script,
         WALLTIME="1:00:00",
         MEMORY="1G",
-        PIPELINE="CCBR_nxf",
+        PIPELINE="CCBR_pipeline",
         MODULES="",
-        ENV_VARS="export NXF_LOG_FILE=custom.log",
-        RUN_COMMAND="nextflow run main.nf",
+        ENV_VARS="",
+        RUN_COMMAND=run_command,
+        WORKFLOW_LOG=workflow_log,
+    )
+    return script
+
+
+@pytest.mark.parametrize(
+    ("workflow_status", "jobby_status"), [(0, 0), (3, 0), (0, 5), (3, 5)]
+)
+def test_submit_slurm_runs_jobby_after_workflow(
+    tmp_path, workflow_status, jobby_status
+):
+    """Test that jobby summarizes the run without changing its exit status."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    for name, body in {
+        "workflow": "echo workflow >> calls.txt\nmkdir -p .snakemake/log\n"
+        "touch .snakemake/log/run.snakemake.log\n"
+        f"exit {workflow_status}",
+        "jobby": f'echo "jobby $*" >> calls.txt\nexit {jobby_status}',
+    }.items():
+        exe = bin_dir / name
+        exe.write_text(f"#!/usr/bin/env bash\n{body}\n")
+        exe.chmod(0o755)
+    script = render_submit_slurm(
+        tmp_path, "workflow", '"$(ls -t .snakemake/log/*.snakemake.log | head -n 1)"'
     )
     result = subprocess.run(
         ["bash", script],
@@ -72,27 +83,21 @@ def test_submit_slurm_runs_jobby_after_nextflow(
         capture_output=True,
         text=True,
     )
-    assert result.returncode == nextflow_status
+    assert result.returncode == workflow_status
     assert (tmp_path / "calls.txt").read_text().splitlines() == [
-        "nextflow",
-        "jobby custom.log --include-completed",
+        "workflow",
+        "jobby .snakemake/log/run.snakemake.log --include-completed",
     ]
     assert ("jobby exited with status 5" in result.stderr) == bool(jobby_status)
 
 
-def test_submit_slurm_skips_missing_jobby(tmp_path):
-    """Test that a missing jobby command does not fail the batch job."""
-    script = tmp_path / "submit_slurm.sh"
-    use_template(
-        "submit_slurm.sh",
-        output_filepath=script,
-        WALLTIME="1:00:00",
-        MEMORY="1G",
-        PIPELINE="CCBR_nxf",
-        MODULES="",
-        ENV_VARS="",
-        RUN_COMMAND="true",
-    )
+@pytest.mark.parametrize(
+    ("workflow_log", "message"),
+    [("", ""), ("missing.log", "Skipping jobby: command not found")],
+)
+def test_submit_slurm_skips_jobby(tmp_path, workflow_log, message):
+    """Test that jobby is skipped without failing the batch job."""
+    script = render_submit_slurm(tmp_path, "true", workflow_log)
     result = subprocess.run(
         ["bash", script],
         cwd=tmp_path,
@@ -101,7 +106,7 @@ def test_submit_slurm_skips_missing_jobby(tmp_path):
         text=True,
     )
     assert result.returncode == 0
-    assert "Skipping jobby: command not found" in result.stderr
+    assert result.stderr.strip() == message
 
 
 def generate_slurm_template():
@@ -116,6 +121,7 @@ def generate_slurm_template():
         MODULES=hpc.modules["nxf"],
         ENV_VARS=hpc.env_vars,
         RUN_COMMAND="nextflow run main.nf -stub",
+        WORKFLOW_LOG=".nextflow.log",
     )
 
 

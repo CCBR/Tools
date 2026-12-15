@@ -168,6 +168,7 @@ def run(
             MODULES=shlex.join(shlex.split(hpc_modules)) if hpc else "",
             ENV_VARS=environment,
             RUN_COMMAND=nextflow_command,
+            WORKFLOW_LOG='"${NXF_LOG_FILE:-.nextflow.log}"',
         )
         run_command = ["sbatch"]
         if wait:
