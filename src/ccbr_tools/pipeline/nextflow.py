@@ -4,17 +4,24 @@ Run Nextflow workflows in local and HPC environments.
 Functions:
 - init(output, pipeline_name='pipeline', **kwargs)
     Initialize the launch directory by copying the system default config files.
-- run(nextfile_path=None, nextflow_args=None, mode="local", pipeline_name=None, debug=False, hpc_options={})
+- run(nextfile_path, mode="local", **kwargs)
     Run a Nextflow workflow.
+- cache_images(nextfile_path, **kwargs)
+    List or prepare a workflow's container images.
 """
 
+import json
+import os
 import pathlib
+import re
+import shlex
+import subprocess
+from collections.abc import Mapping, Sequence
 
 from ..pkg_util import msg_box
-from ..shell import shell_run
 from ..templates import use_template
+from .hpc import Cluster, get_hpc
 from .util import copy_config
-from .hpc import get_hpc
 
 
 def init(output, repo_base, pipeline_name="pipeline"):
@@ -26,18 +33,136 @@ def init(output, repo_base, pipeline_name="pipeline"):
     copy_config(paths, repo_base=repo_base, outdir=output_dir)
 
 
+def cache_images(
+    nextfile_path: str | os.PathLike[str],
+    *,
+    profile: str | None = None,
+    destination: str | os.PathLike[str] | None = None,
+    dry_run: bool = False,
+) -> list[str]:
+    """Return sorted, unique container references or resolved image paths.
+
+    Nextflow and the selected container engine must be available on PATH.
+    By default, use the detected Biowulf or FRCE profile, or ``singularity``
+    elsewhere. Pass ``profile`` to select a different profile explicitly.
+    When ``dry_run`` is true, list image references without pulling them;
+    otherwise, let Nextflow reuse or pull images and report their paths.
+    ``destination`` is passed as ``--sif_cache``: the pipeline must map this
+    parameter to the Nextflow image cache. It does not set the engine's
+    internal download cache or bypass the shared image library.
+
+    Raises:
+        OSError: Nextflow could not be started.
+        RuntimeError: Inspection failed or did not return valid container data.
+    """
+    if profile is None:
+        cluster = get_hpc()
+        profile = (
+            cluster.name
+            if cluster and cluster.name in {"biowulf", "frce"}
+            else "singularity"
+        )
+    command = [
+        "nextflow",
+        "inspect",
+        os.fspath(nextfile_path),
+        "-profile",
+        profile,
+        "-format",
+        "json",
+    ]
+    if destination is not None:
+        cache_dir = pathlib.Path(destination).expanduser().resolve()
+        command.append(f"--sif_cache={cache_dir}")
+    if not dry_run:
+        command.append("-concretize")
+
+    try:
+        result = subprocess.run(command, check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as error:
+        # Nextflow can report an error on stdout instead of stderr.
+        detail = "\n".join(filter(None, (error.stderr, error.stdout))).strip()
+        raise RuntimeError(f"Nextflow inspection failed: {detail or error}") from error
+
+    try:
+        processes = json.loads(result.stdout)["processes"]
+        if not isinstance(processes, list):
+            raise TypeError("expected a list of processes")
+        images = set()
+        for process in processes:
+            if not isinstance(process, dict):
+                raise TypeError("expected a process object")
+            image = process.get("container")
+            if image is not None and not isinstance(image, str):
+                raise TypeError("expected a container reference string")
+            if image:
+                images.add(image)
+    except (ValueError, KeyError, TypeError) as error:
+        raise RuntimeError(f"Invalid Nextflow inspection output: {error}") from error
+    if not images:
+        raise RuntimeError("Nextflow inspection did not report any containers.")
+    return sorted(images)
+
+
+def _prepare_args(
+    args: Sequence[str], mode: str, force_all: bool, hpc: Cluster | None
+) -> list[str]:
+    """Merge launcher-managed flags without re-parsing other argument values."""
+    profiles = set()
+    forwarded = []
+    index = 0
+    while index < len(args):
+        arg = args[index]
+        if arg == "-profile" or arg.startswith("-profile="):
+            if "=" in arg:
+                value = arg.split("=", 1)[1]
+            else:
+                index += 1
+                value = args[index] if index < len(args) else ""
+            if not value or value.startswith("-") or not all(value.split(",")):
+                raise ValueError("-profile requires a non-empty profile list")
+            profiles.update(value.split(","))
+        elif force_all and (arg == "-resume" or arg.startswith("-resume=")):
+            if (
+                arg == "-resume"
+                and index + 1 < len(args)
+                and not args[index + 1].startswith("-")
+            ):
+                index += 1
+        else:
+            forwarded.append(arg)
+        index += 1
+    if mode == "slurm":
+        profiles.add("slurm")
+    if hpc:
+        profiles.add(hpc.name)
+    if not force_all and not any(
+        arg == "-resume" or arg.startswith("-resume=") for arg in forwarded
+    ):
+        forwarded.append("-resume")
+    if profiles:
+        forwarded.extend(["-profile", ",".join(sorted(profiles))])
+    return forwarded
+
+
 def run(
-    nextfile_path,
-    mode="local",
-    force_all=False,
-    pipeline_name=None,
-    nextflow_args=None,
-    debug=False,
-    hpc=get_hpc(),
-    hpc_modules="nextflow",
-    hpc_walltime="1-00:00:00",
-    hpc_memory="1G",
-):
+    nextfile_path: str | os.PathLike[str],
+    mode: str = "local",
+    force_all: bool = False,
+    pipeline_name: str | None = None,
+    nextflow_args: Sequence[str] | None = None,
+    debug: bool = False,
+    hpc: Cluster | None = None,
+    hpc_modules: str = "nextflow",
+    hpc_walltime: str = "1-00:00:00",
+    hpc_memory: str = "1G",
+    *,
+    cwd: str | os.PathLike[str] | None = None,
+    preview: bool = True,
+    wait: bool = False,
+    hpc_partition: str | None = None,
+    env: Mapping[str, str] | None = None,
+) -> None:
     """
     Runs a Nextflow workflow with support for local or SLURM (HPC) execution modes.
 
@@ -52,6 +177,13 @@ def run(
         hpc_modules (str, optional): Name(s) of modules to load for Nextflow execution on HPC. Defaults to "nextflow".
         hpc_walltime (str, optional): Walltime for SLURM job submission. Defaults to "1-00:00:00".
         hpc_memory (str, optional): Memory allocation for SLURM job submission. Defaults to "1G".
+        cwd (path-like, optional): Launch directory, without changing the caller's working directory.
+        preview (bool, optional): Run an automatic preview before execution. Defaults to True.
+            An explicit '-preview' always runs locally, including in SLURM mode.
+        wait (bool, optional): Wait for the SLURM driver job to finish. Defaults to False.
+        hpc_partition (str, optional): SLURM partition for the driver job.
+        env (mapping, optional): Environment variable overrides, applied after cluster defaults
+            to previews, local execution, and the SLURM driver without changing os.environ.
 
     Behavior:
         - Constructs the Nextflow command with appropriate arguments and profiles.
@@ -59,88 +191,69 @@ def run(
         - For SLURM mode, generates a SLURM submission script and submits it via sbatch.
         - For local mode, optionally loads modules and environment variables before running Nextflow.
         - Shows a preview of the pipeline execution before running.
+        - Supports generic SLURM clusters without requiring a recognized HPC environment.
+        - Preserves argument boundaries, repeated options, and values beginning with '-'.
+        - Raises subprocess.CalledProcessError for preview, execution, or submission failure.
         - Executes the constructed command (unless debug is True).
 
     See also:
         - `~ccbr_tools.pipeline.hpc.get_hpc`: Retrieves the HPC environment object.
-        - `~ccbr_tools.shell.shell_run`: Executes shell commands.
         - `~ccbr_tools.templates.use_template`: Generates files from templates.
     """
+    if mode not in {"local", "slurm"}:
+        raise ValueError(f"mode {mode} not recognized")
+    nextfile_path = os.fspath(nextfile_path)
+    launch_dir = pathlib.Path(cwd) if cwd is not None else pathlib.Path.cwd()
+    if hpc is None:
+        hpc = get_hpc()
     if not pipeline_name:
         pipeline_name = "CCBR-nxf" if nextfile_path.endswith(".nf") else nextfile_path
-
-    if mode == "slurm" and not hpc:
-        raise ValueError("mode is 'slurm' but no HPC environment was detected")
-    # add any additional Nextflow commands
-    args_dict = dict()
-    prev_arg = ""
-    if nextflow_args:
-        for arg in nextflow_args:
-            if arg.startswith("-"):
-                args_dict[arg] = ""
-            elif prev_arg.startswith("-"):
-                args_dict[prev_arg] = arg
-            prev_arg = arg
-    # make sure profile matches biowulf or frce
-    profiles = (
-        set(args_dict["-profile"].split(","))
-        if "-profile" in args_dict.keys()
-        else set()
+    args = _prepare_args(nextflow_args or (), mode, force_all, hpc)
+    nextflow_command = shlex.join(["nextflow", "run", nextfile_path, *args])
+    module_command = (
+        f"module load {shlex.join(shlex.split(hpc_modules))}"
+        if hpc and hpc_modules
+        else ":"
     )
-    if mode == "slurm":
-        profiles.add("slurm")
-    if hpc:
-        profiles.add(hpc.name)
-    if profiles:  # only add to the profiles if there are any. there are none when champagne is run on GitHub Actions.
-        args_dict["-profile"] = ",".join(sorted(profiles))
-
-    # use -resume by default, or do not use resume if force_all is True
-    if force_all and "-resume" in args_dict.keys():
-        args_dict.pop("-resume")
-    elif not force_all and "-resume" not in args_dict.keys():
-        args_dict["-resume"] = ""
-
-    nextflow_command = " ".join(
-        ["nextflow", "run", nextfile_path] + [f"{k} {v}" for k, v in args_dict.items()]
-    )
-    # Print a preview before launching the actual run
-    if "-preview" not in args_dict.keys():
-        preview_command = (
-            (f'bash -c "module load {hpc_modules} && {nextflow_command} -preview"')
-            if hpc and hpc_modules
-            else nextflow_command + "-preview"
-        )
+    environment = hpc.env_vars if hpc else ""
+    for key, value in (env or {}).items():
+        if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
+            raise ValueError(f"Invalid environment variable name: {key!r}")
+        environment += f"\nexport {key}={shlex.quote(value)}"
+    setup = f"set -euo pipefail\n{module_command}\n{environment}\n"
+    explicit_preview = "-preview" in args
+    if preview and not explicit_preview:
+        preview_command = nextflow_command + " -preview"
         msg_box("Pipeline Preview", errmsg=preview_command)
         if not debug:
-            shell_run(preview_command, shell=True, check=True, capture_output=False)
+            subprocess.run(
+                ["bash", "-c", setup + preview_command], cwd=launch_dir, check=True
+            )
 
-    if mode == "slurm":
+    if mode == "slurm" and not explicit_preview:
         slurm_filename = "submit_slurm.sh"
+        (launch_dir / "log").mkdir(exist_ok=True)
         use_template(
             slurm_filename,
-            output_filepath=slurm_filename,
+            output_filepath=launch_dir / slurm_filename,
             MEMORY=hpc_memory,
             WALLTIME=hpc_walltime,
             PIPELINE=pipeline_name,
-            MODULES=hpc_modules,
-            ENV_VARS="\n".join(
-                (
-                    hpc.env_vars,
-                    # f"export SINGULARITY_CACHEDIR={get_singularity_cachedir()}",
-                )
-            ),  # TODO allow user override of singularity cache dir with CLI
+            MODULES=shlex.join(shlex.split(hpc_modules)) if hpc else "",
+            ENV_VARS=environment,
             RUN_COMMAND=nextflow_command,
+            WORKFLOW_LOG='"${NXF_LOG_FILE:-.nextflow.log}"',
         )
-        run_command = f"sbatch {slurm_filename}"
-        msg_box("Slurm batch job", errmsg=run_command)
-    elif mode == "local":
-        if hpc:
-            nextflow_command = f'bash -c "module load {hpc_modules} && {hpc.env_vars} && {nextflow_command}"'
-        run_command = nextflow_command
+        run_command = ["sbatch"]
+        if wait:
+            run_command.append("--wait")
+        if hpc_partition:
+            run_command.append(f"--partition={hpc_partition}")
+        run_command.append(slurm_filename)
+        msg_box("Slurm batch job", errmsg=shlex.join(run_command))
     else:
-        raise ValueError(f"mode {mode} not recognized")
+        run_command = ["bash", "-c", setup + nextflow_command]
 
-    # Run Nextflow
     msg_box("Nextflow command", errmsg=nextflow_command)
     if not debug:
-        shell_run(run_command, capture_output=False, check=False)
+        subprocess.run(run_command, cwd=launch_dir, check=True)

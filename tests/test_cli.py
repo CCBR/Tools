@@ -1,8 +1,8 @@
-from ccbr_tools.shell import shell_run
-
 import os
-import pathlib
+
 import pytest
+
+from ccbr_tools.shell import shell_run
 
 is_ci = (
     os.environ.get("CI", "false") == "true"
@@ -82,17 +82,17 @@ def test_help_send_email():
     )
 
 
-def test_quarto_add(tmp_path):
-    """Test quarto add."""
-    current_wd = pathlib.Path.cwd()
-    try:
-        os.chdir(tmp_path)
-        shell_run("ccbr_tools quarto-add fnl")
-        extension_dir = pathlib.Path("_extensions") / "fnl"
-        assert extension_dir.is_dir()
-        assert len(os.listdir(extension_dir)) > 0
-    finally:
-        os.chdir(current_wd)
+def test_quarto_add(tmp_path, monkeypatch):
+    """Run the CLI with a stand-in for the Quarto executable."""
+    quarto = tmp_path / "quarto"
+    quarto.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    quarto.chmod(0o755)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("PATH", str(tmp_path), prepend=os.pathsep)
+    assert shell_run("ccbr_tools quarto-add fnl").splitlines() == [
+        "add",
+        "CCBR/quarto-fnl",
+    ]
 
 
 def test_install():

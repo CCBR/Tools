@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from ccbr_tools.hooks import detect_absolute_paths as hooks
 import ccbr_tools.hooks.__main__ as hooks_main
+from ccbr_tools.hooks import detect_absolute_paths as hooks
 from ccbr_tools.hooks.sync_nextflow_version import (
     sync_nextflow_version,
     update_manifest_version,
@@ -45,6 +45,7 @@ def test_word_is_absolute_path():
     assert not hooks.word_is_absolute_path("/dev/null")  # common shell redirection
     assert not hooks.word_is_absolute_path("/dev/shm")  # common shell redirection
     assert not hooks.word_is_absolute_path("/$")  # nextflow script
+    assert not hooks.word_is_absolute_path("/>")  # self-closing HTML tag
 
 
 def test_line_contains_absolute_path():

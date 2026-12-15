@@ -1,6 +1,22 @@
 ## Tools development version
 
+- Install the FNL Quarto extension from `CCBR/quarto-fnl` with `ccbr_tools quarto-add fnl`. (#210, @kelly-sovacool)
+- `pipeline.nextflow.run()` Slurm jobs now end with a `jobby` summary of every pipeline task in the batch log, with final states for failed and cancelled tasks. (#254, @kelly-sovacool)
+- Add `ccbr_tools.pipeline.nextflow.cache_images()` so pipelines can list or prepare container images using the detected cluster profile. (#253, @kelly-sovacool)
+
+## Tools 0.7.2
+
+- `pipeline.nextflow.run()` improvements (#246, @kelly-sovacool)
+  - Add Nextflow launch-directory, preview, SLURM wait/partition, and environment controls for reusable pipeline launchers and generic clusters. (#246, @kelly-sovacool)
+  - Preserve repeated and quoted Nextflow arguments and report preview, workflow, setup, and submission failures.
+  - Fix Nextflow launches on clusters when the output directory contains spaces or shell-special characters.
+- New script `scripts/open-pipeline-issues.sh`: opens a GitHub issue with the same title and body in every Snakemake and Nextflow pipeline repo listed in `CCBR_SOFTWARE`, creating any missing labels. (#238, @kelly-sovacool, @copilot)
+
+## Tools 0.7.1
+
 - minor documentation improvements. (#197, #198, @kelly-sovacool)
+- `ccbr-hooks detect-absolute-paths`: Ignore self-closing HTML tags to avoid
+  false positives from `/>`. (#228, @kelly-sovacool, @copilot)
 
 ## Tools 0.7.0
 

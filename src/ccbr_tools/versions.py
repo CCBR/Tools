@@ -6,8 +6,8 @@ import json
 import re
 import warnings
 
-from .shell import shell_run
 from .pkg_util import get_url_json
+from .shell import shell_run
 
 
 def get_current_hash():
@@ -188,7 +188,7 @@ def check_version_increments_by_one(
         if increments:
             bigger_digit_increments = True
     # must increment by exactly one
-    if not (num_greater == 1):
+    if num_greater != 1:
         is_valid = False
         if error_on_false:
             raise ValueError(error_msg)

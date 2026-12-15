@@ -7,10 +7,11 @@ which contains default attributes for supported clusters.
 
 import pathlib
 import re
+import shlex
 import shutil
 
-from .cache import get_singularity_cachedir, get_sif_cache_dir
 from ..shell import shell_run
+from .cache import get_sif_cache_dir, get_singularity_cachedir
 
 
 class Cluster:
@@ -29,8 +30,8 @@ class Cluster:
 
     def __init__(self):
         self.name = None
-        self.env_vars = "\n".join(
-            (f"export SINGULARITY_CACHEDIR={get_singularity_cachedir()}",)
+        self.env_vars = (
+            f"export SINGULARITY_CACHEDIR={shlex.quote(get_singularity_cachedir())}"
         )
 
     def __repr__(self):
@@ -89,12 +90,7 @@ class Biowulf(Cluster):
     def __init__(self):
         super().__init__()
         self.name = "biowulf"
-        self.env_vars = "\n".join(
-            (
-                f"export SINGULARITY_CACHEDIR={get_singularity_cachedir()}",
-                'if ! command -v spooker 2>&1 >/dev/null; then export PATH="$PATH:/data/CCBR_Pipeliner/Tools/ccbr_tools/v0.4/bin/"; fi',
-            )
-        )
+        self.env_vars += '\nif ! command -v spooker 2>&1 >/dev/null; then export PATH="$PATH:/data/CCBR_Pipeliner/Tools/ccbr_tools/v0.4/bin/"; fi'
 
     # def spook(self, file, subdir=None):
     #     dest_dir = self.SPOOK_DIR / subdir if subdir else self.SPOOK_DIR
@@ -130,11 +126,8 @@ class FRCE(Cluster):
     def __init__(self):
         super().__init__()
         self.name = "frce"
-        self.env_vars = "\n".join(
-            (
-                self.env_vars,
-                "export PATH=${PATH}:/mnt/projects/CCBR-Pipelines/bin",
-            )
+        self.env_vars = (
+            f"{self.env_vars}\nexport PATH=${{PATH}}:/mnt/projects/CCBR-Pipelines/bin"
         )
 
 
@@ -176,7 +169,7 @@ def get_hpcname():
         hpcname (str): The HPC name  (biowulf, frce, or an empty string)
     """
     scontrol_out = scontrol_show()
-    hpc = scontrol_out["ClusterName"] if "ClusterName" in scontrol_out.keys() else ""
+    hpc = scontrol_out.get("ClusterName", "")
     if hpc == "fnlcr":
         hpc = "frce"
     if not hpc:  # check hostname
@@ -193,7 +186,7 @@ def scontrol_show():
     Returns:
         scontrol_dict (dict): dictionary containing the output of `scontrol show config`
     """
-    scontrol_dict = dict()
+    scontrol_dict = {}
     scontrol_out = shell_run(
         "scontrol show config", shell=True, capture_output=True, text=True, check=False
     )

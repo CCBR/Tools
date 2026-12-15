@@ -2,20 +2,19 @@
 Entry point for CCBR Tools
 """
 
-import click
 import cffconvert.cli.cli
+import click
 
 from .pkg_util import (
+    CustomClickGroup,
     get_project_scripts,
     get_version,
     print_citation,
     repo_base,
-    CustomClickGroup,
 )
 from .send_email import send_email_msg
-from .templates import use_quarto_ext
 from .software import install as install_software
-
+from .templates import use_quarto_ext
 
 all_scripts = "All installed tools:\n" + "\n".join(
     [f"  {cmd}" for cmd in get_project_scripts()]
@@ -24,7 +23,7 @@ all_scripts = "All installed tools:\n" + "\n".join(
 
 @click.group(
     cls=CustomClickGroup,
-    context_settings=dict(help_option_names=["-h", "--help"]),
+    context_settings={"help_option_names": ["-h", "--help"]},
     epilog=all_scripts,
 )
 @click.version_option(get_version(), "-v", "--version", is_flag=True)
@@ -37,7 +36,6 @@ def cli():
 
     https://ccbr.github.io/Tools/
     """
-    pass
 
 
 @click.command()
@@ -142,11 +140,11 @@ def send_email(to_address, text, subject, attach_html, from_addr, debug):
     type=str,
     required=True,
 )
-def quarto_add(ext_name):
+def quarto_add(ext_name: str):
     """
-    Add a quarto extension from the CCBR GitHub organization.
+    Add a Quarto extension from the CCBR GitHub organization.
 
-    Runs `quarto use template CCBR/quarto-{ext_name}`.
+    Requires Quarto on PATH and runs `quarto add CCBR/quarto-{ext_name}`.
 
     \b
     Arguments:
@@ -160,7 +158,7 @@ def quarto_add(ext_name):
     use_quarto_ext(ext_name)
 
 
-@click.command(context_settings=dict(help_option_names=["-h", "--help"]))
+@click.command(context_settings={"help_option_names": ["-h", "--help"]})
 @click.argument("tool_name")
 @click.argument("version_tag")
 @click.option(

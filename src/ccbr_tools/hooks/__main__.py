@@ -3,9 +3,10 @@ CLI for pre-commit hooks
 """
 
 import click
+
 from ..pkg_util import (
-    get_version,
     CustomClickGroup,
+    get_version,
 )
 from .detect_absolute_paths import detect_absolute_paths
 from .sync_nextflow_version import sync_nextflow_version
@@ -13,7 +14,7 @@ from .sync_nextflow_version import sync_nextflow_version
 
 @click.group(
     cls=CustomClickGroup,
-    context_settings=dict(help_option_names=["-h", "--help"]),
+    context_settings={"help_option_names": ["-h", "--help"]},
 )
 @click.version_option(get_version(), "-v", "--version", is_flag=True)
 def cli():
@@ -25,7 +26,6 @@ def cli():
 
     https://ccbr.github.io/Tools/hooks
     """
-    pass
 
 
 cli.add_command(detect_absolute_paths)

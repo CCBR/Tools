@@ -4,24 +4,25 @@ Pipeline utility functions
 
 import collections
 import datetime
-import shutil
-import sys
+import glob
 import hashlib
 import json
-import glob
 import os
 import pathlib
 import re
+import shutil
 import stat
 import subprocess
+import sys
 import warnings
+
 import yaml
 
-from ..pkg_util import repo_base, msg
+from ..pkg_util import msg, repo_base
 from .hpc import get_hpcname
 
 
-def get_tmp_dir(tmp_dir, outdir, hpc=get_hpcname()):
+def get_tmp_dir(tmp_dir, outdir, hpc=None):
     """
     Get default temporary directory for biowulf and frce. Allow user override.
 
@@ -32,6 +33,8 @@ def get_tmp_dir(tmp_dir, outdir, hpc=get_hpcname()):
     Returns:
         tmp_dir (str): The default temporary directory path based on the HPC name and user-defined path.
     """
+    if hpc is None:
+        hpc = get_hpcname()
     if not tmp_dir:
         if hpc == "biowulf":
             tmp_dir = "/lscratch/$SLURM_JOBID"
@@ -42,7 +45,7 @@ def get_tmp_dir(tmp_dir, outdir, hpc=get_hpcname()):
     return tmp_dir
 
 
-def get_genomes_list(repo_base, hpcname=get_hpcname(), error_on_warnings=False):
+def get_genomes_list(repo_base, hpcname=None, error_on_warnings=False):
     """
     Get list of genome annotations available for the current platform
 
@@ -53,18 +56,18 @@ def get_genomes_list(repo_base, hpcname=get_hpcname(), error_on_warnings=False):
     Returns:
         genomes (list): A sorted list of genome annotations available for the current platform
     """
+    if hpcname is None:
+        hpcname = get_hpcname()
     return sorted(
-        list(
-            get_genomes_dict(
-                repo_base=repo_base,
-                hpcname=hpcname,
-                error_on_warnings=error_on_warnings,
-            ).keys()
-        )
+        get_genomes_dict(
+            repo_base=repo_base,
+            hpcname=hpcname,
+            error_on_warnings=error_on_warnings,
+        ).keys()
     )
 
 
-def get_genomes_dict(repo_base, hpcname=get_hpcname(), error_on_warnings=False):
+def get_genomes_dict(repo_base, hpcname=None, error_on_warnings=False):
     """
     Get dictionary of genome annotation versions and the paths to the corresponding JSON files.
 
@@ -75,6 +78,8 @@ def get_genomes_dict(repo_base, hpcname=get_hpcname(), error_on_warnings=False):
     Returns:
         genomes_dict (dict): A dictionary containing genome names as keys and corresponding JSON file paths as values.  { genome_name: json_file_path }
     """
+    if hpcname is None:
+        hpcname = get_hpcname()
     if error_on_warnings:
         warnings.filterwarnings("error")
     genomes_dir = repo_base("config", "genomes", hpcname)
@@ -139,13 +144,9 @@ def permissions(parser, path, *args, **kwargs):
         str: Returns absolute path if it exists and permissions are correct.
     """
     if not exists(path):
-        parser.error(
-            "Path '{}' does not exists! Failed to provide valid input.".format(path)
-        )
+        parser.error(f"Path '{path}' does not exists! Failed to provide valid input.")
     if not os.access(path, *args, **kwargs):
-        parser.error(
-            "Path '{}' exists, but cannot read path due to permissions!".format(path)
-        )
+        parser.error(f"Path '{path}' exists, but cannot read path due to permissions!")
 
     return os.path.abspath(path)
 
@@ -266,19 +267,15 @@ def require(cmds, suggestions, path=None):
         if not available:
             error = True
             err(
-                """\x1b[6;37;41m\n\tFatal: {} is not in $PATH and is required during runtime!
-            └── Solution: please 'module load {}' and run again!\x1b[0m""".format(
-                    cmds[i], suggestions[i]
-                )
+                f"""\x1b[6;37;41m\n\tFatal: {cmds[i]} is not in $PATH and is required during runtime!
+            └── Solution: please 'module load {suggestions[i]}' and run again!\x1b[0m"""
             )
 
     if error:
         fatal()
 
-    return
 
-
-def safe_copy(source, target, resources=[]):
+def safe_copy(source, target, resources=None):
     """
     Private function: Given a list paths it will recursively copy each to the
     target location. If a target path already exists, it will NOT over-write the
@@ -290,6 +287,8 @@ def safe_copy(source, target, resources=[]):
         target (str): Target path to copy templates and required resources.
     """
 
+    if resources is None:
+        resources = []
     for resource in resources:
         destination = os.path.join(target, resource)
         if not exists(destination):
@@ -318,7 +317,7 @@ def git_commit_hash(repo_path):
         # Typecast to fix python3 TypeError (Object of type bytes is not JSON serializable)
         # subprocess.check_output() returns a byte string
         githash = str(githash)
-    except Exception:
+    except Exception:  # noqa: BLE001
         # Github releases are missing the .git directory,
         # meaning you cannot get a commit hash, set the
         # commit hash to indicate its from a GH release
@@ -360,12 +359,10 @@ def check_python_version(MIN_PYTHON=(3, 11)):
     try:
         assert sys.version_info >= MIN_PYTHON
         print(
-            "Python version: {0}.{1}.{2}".format(
-                sys.version_info.major, sys.version_info.minor, sys.version_info.micro
-            )
+            f"Python version: {sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
         )
     except AssertionError:
-        exit(
+        sys.exit(
             f"{sys.argv[0]} requires Python {'.'.join([str(n) for n in MIN_PYTHON])} or newer"
         )
 
@@ -384,9 +381,7 @@ def _get_file_mtime(f):
     return mtime
 
 
-def _cp_r_safe_(
-    source, target, resources=["workflow", "resources", "config"], safe_mode=True
-):
+def _cp_r_safe_(source, target, resources=None, safe_mode=True):
     """
     Private function: Given a list paths it will recursively copy each to the
     target location. If a target path already exists, it will not over-write the
@@ -400,6 +395,8 @@ def _cp_r_safe_(
         safe_mode (bool): Only copy the resources to the target path
             if they do not exist in the target path (default: True).
     """
+    if resources is None:
+        resources = ["workflow", "resources", "config"]
     for resource in resources:
         destination = os.path.join(target, resource)
         if os.path.exists(destination) and safe_mode:
@@ -465,7 +462,7 @@ def rename(filename):
         "_2.f(ast)?q.gz$": ".R2.fastq.gz",
     }
 
-    converted = filename.endswith(".R1.fastq.gz") or filename.endswith(".R2.fastq.gz")
+    converted = filename.endswith((".R1.fastq.gz", ".R2.fastq.gz"))
     renamed_filename = filename
     for regex, new_ext in extensions.items():
         matched = re.search(regex, renamed_filename)
@@ -485,7 +482,7 @@ def rename(filename):
 
     if not converted:
         raise NameError(
-            """\n\tFatal: Failed to rename provided input '{}'!
+            f"""\n\tFatal: Failed to rename provided input '{filename}'!
         Cannot determine the extension of the user provided input file.
         Please rename the file list above before trying again.
         Here is example of acceptable input file extensions:
@@ -494,7 +491,7 @@ def rename(filename):
           sampleName_1.fastq.gz       sampleName_2.fastq.gz
         Please also check that your input files are gzipped?
         If they are not, please gzip them before proceeding again.
-        """.format(filename)
+        """
         )
 
     return renamed_filename

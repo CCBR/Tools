@@ -3,7 +3,9 @@ Template files for CCBR Tools.
 
 ### Templates
 
-- `submit_slurm.sh` -- slurm submission script template
+- `submit_slurm.sh` -- slurm submission script template. After `RUN_COMMAND`
+  exits, `jobby` summarizes the Slurm jobs in `WORKFLOW_LOG`, a Bash expression
+  for the Nextflow or Snakemake log path. Leave `WORKFLOW_LOG` empty to skip `jobby`.
 - `mkdocs-fnl` - theme for websites built with mkdocs material.
 - `pkgdown-fnl` - theme for R package websites built with pkgdown.
 
@@ -13,7 +15,11 @@ Template files for CCBR Tools.
 
 Quarto HTML format with FNL branding guidelines
 
-First run `ccbr_tools quarto-add fnl` (which runs `quarto use template CCBR/quarto-fnl`), then modify your `_quarto.yml` file with the following:
+In an existing Quarto project, run `ccbr_tools quarto-add fnl` (which runs
+`quarto add CCBR/quarto-fnl`), then modify your `_quarto.yml` as shown below.
+This requires Quarto on your PATH and network access to GitHub.
+To start a new document with example content instead, run
+`quarto use template CCBR/quarto-fnl`.
 
 ```yaml
 website:
@@ -68,7 +74,7 @@ def use_template(template_name, output_filepath=None, **kwargs: str):
         IOError: If there is an error writing the output file.
 
     Examples:
-       >>> use_template("submit_slurm.sh", output_filepath="./submit_slurm.sh", MEMORY='1G', WALLTIME="1-00:00:00", PIPELINE="CCBR_nxf", MODULES="ccbrpipeliner nextflow", ENV_VARS="", RUN_COMMAND="nextflow run main.nf -stub")
+       >>> use_template("submit_slurm.sh", output_filepath="./submit_slurm.sh", MEMORY='1G', WALLTIME="1-00:00:00", PIPELINE="CCBR_nxf", MODULES="ccbrpipeliner nextflow", ENV_VARS="", RUN_COMMAND="nextflow run main.nf -stub", WORKFLOW_LOG=".nextflow.log")
     """
     template_str = read_template(template_name)
     if not output_filepath:
@@ -77,9 +83,9 @@ def use_template(template_name, output_filepath=None, **kwargs: str):
         outfile.write(template_str.format(**kwargs))
 
 
-def get_quarto_extensions():
+def get_quarto_extensions() -> list[str]:
     """
-    List quarto extensions in this package
+    List Quarto extensions documented by CCBR Tools.
 
     Returns:
         extensions (list): List of quarto extension names to use with [](`~ccbr_tools.templates.use_quarto_ext`)
@@ -90,27 +96,26 @@ def get_quarto_extensions():
         get_quarto_extensions()
         ```
     """
-    ext_dir = importlib.resources.files(__package__) / "_extensions"
-    quarto_extensions = ext_dir.glob("*/_extension.yml")
-    return [ext.parent.name for ext in quarto_extensions]
+    return ["fnl"]
 
 
-def use_quarto_ext(ext_name):
+def use_quarto_ext(ext_name: str) -> None:
     """
     Use a Quarto extension from the CCBR GitHub organization.
 
-    Runs `quarto use template CCBR/quarto-{ext_name}`.
+    Runs `quarto add CCBR/quarto-{ext_name}` in the current directory.
 
     Args:
         ext_name (str): The name of the Quarto extension (e.g. "fnl" for CCBR/quarto-fnl).
 
     Raises:
+        FileNotFoundError: If Quarto is not installed or is not on PATH.
         subprocess.CalledProcessError: If the quarto command fails.
 
     Examples:
         >>> use_quarto_ext("fnl")
     """
     subprocess.run(
-        ["quarto", "use", "template", f"CCBR/quarto-{ext_name}"],
+        ["quarto", "add", f"CCBR/quarto-{ext_name}"],
         check=True,
     )

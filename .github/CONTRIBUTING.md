@@ -86,6 +86,14 @@ that the changes work as intended.
 We write unit tests with pytest and store them in the `tests/` subdirectory.
 Run the tests with `python -m pytest`.
 
+The Nextflow cache integration test uses Nextflow 25.10.0 in GitHub Actions.
+To run it on Biowulf, load that version and run:
+
+```sh
+module load nextflow/25.10.0
+python -m pytest tests/test_nextflow.py -k cache_images_with_nextflow
+```
+
 #### document
 
 If you have added a new feature or changed the API of an existing feature,

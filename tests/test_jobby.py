@@ -1,20 +1,21 @@
 import gzip
 import os
-import numpy as np
-import pandas as pd
 import pickle
 import pprint
+
+import numpy as np
+import pandas as pd
 import pytest
 
 from ccbr_tools.jobby import (
-    jobby,
-    parse_time_to_seconds,
-    parse_mem_to_gb,
     extract_jobids_from_file,
-    list_records,
-    records_to_df,
     format_df,
     get_job_logs,
+    jobby,
+    list_records,
+    parse_mem_to_gb,
+    parse_time_to_seconds,
+    records_to_df,
 )
 from ccbr_tools.pipeline.hpc import get_hpcname
 from ccbr_tools.shell import shell_run
@@ -194,7 +195,7 @@ def test_parse_time_to_seconds():
         ]
     ]
     with pytest.warns(UserWarning):
-        results.append(parse_time_to_seconds("invalid") is np.nan)
+        results.append(np.isnan(parse_time_to_seconds("invalid")))
     assert results[0]
     assert results[1]
     assert results[2]
@@ -214,7 +215,7 @@ def test_parse_mem_to_gb():
         ]
     ]
     with pytest.warns(UserWarning):
-        results.append(parse_mem_to_gb("invalid") is np.nan)
+        results.append(np.isnan(parse_mem_to_gb("invalid")))
     assert results[0]
     assert results[1]
     assert results[2]

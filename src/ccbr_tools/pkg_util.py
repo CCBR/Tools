@@ -2,17 +2,18 @@
 Miscellaneous utility functions for the package
 """
 
-import click
 import datetime
-import importlib.resources
 import importlib.metadata
+import importlib.resources
 import os
 import pathlib
-import requests
-from time import localtime, strftime
-import tomllib
 import uuid
+from time import localtime, strftime
 from urllib.parse import urlparse
+
+import click
+import requests
+import tomllib
 
 
 class CustomClickGroup(click.Group):
@@ -117,7 +118,7 @@ def get_external_scripts(pkg_name="ccbr_tools"):
     )
 
 
-def print_citation(citation_file=repo_base("CITATION.cff"), output_format="bibtex"):
+def print_citation(citation_file=None, output_format="bibtex"):
     """
     Prints the citation for the given citation file in the specified output format.
 
@@ -125,6 +126,8 @@ def print_citation(citation_file=repo_base("CITATION.cff"), output_format="bibte
         citation_file (str): The path to the citation file.
         output_format (str): The desired output format for the citation.
     """
+    if citation_file is None:
+        citation_file = repo_base("CITATION.cff")
     from cffconvert.cli.create_citation import create_citation
     from cffconvert.cli.validate_or_write_output import validate_or_write_output
 
@@ -156,7 +159,7 @@ def msg_box(splash, errmsg=None):
     """
     msg("-" * (len(splash) + 4))
     msg(f"| {splash} |")
-    msg(("-" * (len(splash) + 4)))
+    msg("-" * (len(splash) + 4))
     if errmsg:
         click.echo("\n" + errmsg, err=True)
 
@@ -195,4 +198,4 @@ def get_random_string():
 
 def get_timestamp():
     """Return the current timestamp."""
-    return datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
+    return datetime.datetime.now(tz=datetime.timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
