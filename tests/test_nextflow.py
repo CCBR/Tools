@@ -8,8 +8,61 @@ from unittest.mock import Mock
 import pytest
 
 from ccbr_tools.pipeline.hpc import FRCE, Biowulf, Cluster, GitHubActions, get_hpcname
-from ccbr_tools.pipeline.nextflow import cache_images, init, run
+from ccbr_tools.pipeline.nextflow import cache_images, get_manifest, init, run
 from ccbr_tools.shell import exec_in_context
+
+
+def test_get_manifest_reads_top_level_literals(tmp_path):
+    config = tmp_path / "nextflow.config"
+    config.write_text(
+        '''\
+/*
+manifest {
+    name = 'commented'
+}
+*/
+profiles {
+    test {
+        manifest {
+            name = 'profile override'
+        }
+    }
+}
+manifest { // pipeline metadata
+    name = 'CCBR/PIPELINE'
+    description = "Analyze {samples} and 'reads' // locally" // comment
+    homePage = "https://example.org/pipeline"
+    // version = 'commented'
+    version = '1.2.3' // release
+    dynamic = "${params.value}"
+    computed = 'prefix' + suffix
+    multiline = """
+        name = 'not a field'
+    """
+    nested {
+        name = 'not a top-level field'
+    }
+}
+''',
+        encoding="utf-8",
+    )
+    assert get_manifest(config) == {
+        "name": "CCBR/PIPELINE",
+        "description": "Analyze {samples} and 'reads' // locally",
+        "homePage": "https://example.org/pipeline",
+        "version": "1.2.3",
+    }
+
+
+def test_get_manifest_missing_or_unclosed(tmp_path):
+    config = tmp_path / "nextflow.config"
+    with pytest.raises(FileNotFoundError):
+        get_manifest(config)
+    config.write_text("params {\n    name = 'not a manifest'\n}\n", encoding="utf-8")
+    assert get_manifest(config) == {}
+    config.write_text("manifest {\n    name = 'pipeline'\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="Unclosed manifest block"):
+        get_manifest(config)
 
 
 @pytest.mark.parametrize(

@@ -23,6 +23,56 @@ from ..templates import use_template
 from .hpc import Cluster, get_hpc
 from .util import copy_config
 
+_CONFIG_TOKEN = re.compile(
+    r"""
+    //[^\n]* | /\*.*?(?:\*/|\Z)
+    | ^[ \t]*manifest[ \t]*\{
+    | ^[ \t]*(?P<key>[A-Za-z_]\w*)[ \t]*=[ \t]*
+        (?P<quote>['"])(?P<value>(?:(?!(?P=quote))[^\\\n])*)(?P=quote)
+        (?=[ \t]*(?://|$))
+    | '''.*?(?:'''|\Z) | \"\"\".*?(?:\"\"\"|\Z)
+    | '(?:\\.|[^'\\\n])*' | "(?:\\.|[^"\\\n])*"
+    | [\{\}]
+    """,
+    re.MULTILINE | re.DOTALL | re.VERBOSE,
+)
+
+
+def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
+    """Read literal fields from the first top-level ``manifest {}`` block.
+
+    The opening brace must be on the same line as ``manifest``. Fields must
+    be single- or double-quoted assignments on separate lines, optionally
+    followed by ``//`` comments. Escapes, double-quoted interpolation and
+    other expressions are skipped. This reads one file without evaluating
+    Groovy or resolving includes or profiles.
+
+    Returns an empty dict if there is no supported manifest. Read errors
+    propagate; an unclosed manifest block raises ``ValueError``.
+    """
+    config = pathlib.Path(config_path).read_text(encoding="utf-8")
+    fields = {}
+    depth = 0
+    in_manifest = False
+    for token in _CONFIG_TOKEN.finditer(config):
+        text = token[0].strip()
+        if text.startswith("manifest") and text.endswith("{"):
+            in_manifest = in_manifest or depth == 0
+            depth += 1
+        elif text == "{":
+            depth += 1
+        elif text == "}":
+            depth -= 1
+            if in_manifest and depth == 0:
+                return fields
+        elif in_manifest and depth == 1 and (key := token["key"]) is not None:
+            value = token["value"]
+            if token["quote"] == "'" or not re.search(r"\$(?:\{|[A-Za-z_])", value):
+                fields[key] = value
+    if in_manifest:
+        raise ValueError(f"Unclosed manifest block in {config_path}")
+    return fields
+
 
 def init(output, repo_base, pipeline_name="pipeline"):
     """Initialize the launch directory by copying the system default config files"""

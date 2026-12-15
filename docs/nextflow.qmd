@@ -2,6 +2,16 @@
 title: Running Nextflow workflows
 ---
 
+## Reading pipeline metadata
+
+Use `ccbr_tools.pipeline.nextflow.get_manifest(path)` to read literal metadata
+such as `name`, `description`, and `homePage` from a pipeline's `nextflow.config`
+without starting Nextflow. It reads single-line quoted fields from the first
+top-level `manifest {}` block; it does not evaluate expressions, interpolate
+strings, or apply included configuration or profiles.
+
+## Running workflows
+
 Use `ccbr_tools.pipeline.nextflow.run()` for local execution or SLURM driver
 submission. Existing calls still preview automatically and resume by default.
 Arguments are a sequence of tokens, not a shell command string: repeated options,
