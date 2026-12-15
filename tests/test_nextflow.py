@@ -472,7 +472,15 @@ def test_slurm_script_execution(tmp_path, monkeypatch):
     assert error.value.returncode == 9
 
 
-@pytest.mark.parametrize("ansi_args", [["-ansi-log", "true"], ["-ansi"]])
+@pytest.mark.parametrize(
+    "ansi_args",
+    [
+        ["-ansi-log", "true"],
+        ["-ansi-log=true"],
+        ["-ansi"],
+        ["-ansi=true"],
+    ],
+)
 def test_slurm_preserves_explicit_ansi_logging(tmp_path, ansi_args):
     run(
         "main.nf",

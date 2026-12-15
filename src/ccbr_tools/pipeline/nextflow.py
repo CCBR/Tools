@@ -233,7 +233,11 @@ def run(
             )
 
     if mode == "slurm" and not explicit_preview:
-        if "-ansi-log" not in args and "-ansi" not in args:
+        has_ansi_option = any(
+            arg in {"-ansi-log", "-ansi"} or arg.startswith(("-ansi-log=", "-ansi="))
+            for arg in args
+        )
+        if not has_ansi_option:
             nextflow_command += " -ansi-log false"
         slurm_filename = "submit_slurm.sh"
         (launch_dir / "log").mkdir(exist_ok=True)
