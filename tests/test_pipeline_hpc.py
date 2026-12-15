@@ -59,6 +59,47 @@ def test_env_vars_leave_engine_cache_unset(cluster):
     assert result.stdout == "unset|unset"
 
 
+def _write_spooker(directory):
+    directory.mkdir(parents=True)
+    spooker = directory / "spooker"
+    spooker.write_text("#!/usr/bin/env bash\n")
+    spooker.chmod(0o755)
+    return spooker
+
+
+def _env_path(command, path):
+    return subprocess.run(
+        ["bash", "-eu", "-c", f'{command}\nprintf "%s" "$PATH"'],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={"PATH": path},
+    ).stdout
+
+
+@pytest.mark.parametrize("cluster", ["biowulf", "frce"])
+def test_env_vars_find_spooker_for_direct_launch(tmp_path, monkeypatch, cluster):
+    """A launcher run without the module finds spooker from its own install."""
+    launcher_dir = tmp_path / "pipeline install;$HOME" / "bin"
+    scripts_dir = tmp_path / "python env" / "bin"
+    monkeypatch.setattr(sys, "argv", [str(launcher_dir / "pipeline")])
+    monkeypatch.setattr(
+        "ccbr_tools.pipeline.hpc.sysconfig.get_path", lambda name: str(scripts_dir)
+    )
+    hpc = get_hpc(debug=cluster)
+    assert hpc.env_vars() == ""
+
+    _write_spooker(scripts_dir)
+    assert _env_path(hpc.env_vars(), "/usr/bin:/bin") == f"/usr/bin:/bin:{scripts_dir}"
+
+    _write_spooker(launcher_dir)
+    command = hpc.env_vars()
+    assert _env_path(command, "/usr/bin:/bin") == f"/usr/bin:/bin:{launcher_dir}"
+    module_bin = tmp_path / "module bin"
+    _write_spooker(module_bin)
+    assert _env_path(command, f"{module_bin}:/bin") == f"{module_bin}:/bin"
+
+
 def test_hpcname_type():
     """Test hpcname type."""
     hpcname = get_hpcname()
