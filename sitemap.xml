@@ -2,150 +2,150 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ccbr.github.io/Tools/cite.html</loc>
-    <lastmod>2026-12-15T22:45:19.386Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.756Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/contributors.html</loc>
-    <lastmod>2026-12-15T22:45:19.386Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.756Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/scripts.html</loc>
-    <lastmod>2026-12-15T22:45:19.386Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.756Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/index.html</loc>
-    <lastmod>2026-12-15T22:45:19.386Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.756Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/gb2gtf.html</loc>
-    <lastmod>2026-12-15T22:46:09.109Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.531Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/pkg_util.html</loc>
-    <lastmod>2026-12-15T22:46:09.000Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.424Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/templates.html</loc>
-    <lastmod>2026-12-15T22:46:09.024Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.447Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/module_list.html</loc>
-    <lastmod>2026-12-15T22:46:08.981Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.405Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/index.html</loc>
-    <lastmod>2026-12-15T22:46:08.949Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.374Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/jobby.html</loc>
-    <lastmod>2026-12-15T22:46:08.977Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.403Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/pipeline.hpc.html</loc>
-    <lastmod>2026-12-15T22:46:09.057Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.479Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/GSEA.multitext2excel.html</loc>
-    <lastmod>2026-12-15T22:46:09.101Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.523Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/homologfinder.hf.html</loc>
-    <lastmod>2026-12-15T22:46:09.115Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.537Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/pipeline.cache.html</loc>
-    <lastmod>2026-12-15T22:46:09.045Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.467Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/github.html</loc>
-    <lastmod>2026-12-15T22:46:08.968Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.392Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/spooker.html</loc>
-    <lastmod>2026-12-15T22:46:09.018Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.441Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/hooks.detect_absolute_paths.html</loc>
-    <lastmod>2026-12-15T22:46:09.095Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.517Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/intersect.html</loc>
-    <lastmod>2026-12-15T22:46:09.118Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.541Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/cli.html</loc>
-    <lastmod>2026-12-15T22:45:19.386Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.756Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/pipeline.nextflow.html</loc>
-    <lastmod>2026-12-15T22:46:09.064Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.486Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/shell.html</loc>
-    <lastmod>2026-12-15T22:46:09.010Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.434Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/GSEA.ncbr_huse.html</loc>
-    <lastmod>2026-12-15T22:46:09.107Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.529Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/peek.html</loc>
-    <lastmod>2026-12-15T22:46:09.130Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.552Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/hooks.sync_nextflow_version.html</loc>
-    <lastmod>2026-12-15T22:46:09.098Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.520Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/send_email.html</loc>
-    <lastmod>2026-12-15T22:46:09.006Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.430Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/paths.html</loc>
-    <lastmod>2026-12-15T22:46:08.988Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.412Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/GSEA.deg2gs.html</loc>
-    <lastmod>2026-12-15T22:46:09.100Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.522Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/software.html</loc>
-    <lastmod>2026-12-15T22:46:09.012Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.435Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/hooks.html</loc>
-    <lastmod>2026-12-15T22:46:09.090Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.512Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/pipeline.util.html</loc>
-    <lastmod>2026-12-15T22:46:09.089Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.511Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/versions.html</loc>
-    <lastmod>2026-12-15T22:46:09.039Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.461Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/jobinfo.html</loc>
-    <lastmod>2026-12-15T22:46:09.125Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.547Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/reference/pipeline.html</loc>
-    <lastmod>2026-12-15T22:46:09.004Z</lastmod>
+    <lastmod>2026-12-15T23:13:28.427Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/nextflow.html</loc>
-    <lastmod>2026-12-15T22:45:19.386Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.756Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/LICENSE.html</loc>
-    <lastmod>2026-12-15T22:45:19.385Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.754Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/CHANGELOG.html</loc>
-    <lastmod>2026-12-15T22:45:19.384Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.753Z</lastmod>
   </url>
   <url>
     <loc>https://ccbr.github.io/Tools/CONTRIBUTING.html</loc>
-    <lastmod>2026-12-15T22:45:19.382Z</lastmod>
+    <lastmod>2026-12-15T23:12:48.752Z</lastmod>
   </url>
 </urlset>

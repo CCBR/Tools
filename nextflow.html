@@ -468,7 +468,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#preparing-container-images" id="toc-preparing-container-images" class="nav-link active" data-scroll-target="#preparing-container-images">Preparing container images</a></li>
+  <li><a href="#reading-pipeline-metadata" id="toc-reading-pipeline-metadata" class="nav-link active" data-scroll-target="#reading-pipeline-metadata">Reading pipeline metadata</a></li>
+  <li><a href="#running-workflows" id="toc-running-workflows" class="nav-link" data-scroll-target="#running-workflows">Running workflows</a></li>
+  <li><a href="#preparing-container-images" id="toc-preparing-container-images" class="nav-link" data-scroll-target="#preparing-container-images">Preparing container images</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/CCBR/Tools/edit/main/nextflow.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/CCBR/Tools/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -495,6 +497,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<section id="reading-pipeline-metadata" class="level2">
+<h2 class="anchored" data-anchor-id="reading-pipeline-metadata">Reading pipeline metadata</h2>
+<p>Use <code>ccbr_tools.pipeline.nextflow.get_manifest(path)</code> to read literal metadata such as <code>name</code>, <code>description</code>, and <code>homePage</code> from a pipeline’s <code>nextflow.config</code> without starting Nextflow. It reads top-level fields written as single-line quoted strings without escapes or interpolation, and ignores ordinary comments and nested blocks. Multiline strings are skipped without being evaluated. It does not evaluate Groovy expressions or apply included configuration or profiles. Other Groovy constructs, including slashy strings, are not parsed; unsupported field syntax is omitted.</p>
+</section>
+<section id="running-workflows" class="level2">
+<h2 class="anchored" data-anchor-id="running-workflows">Running workflows</h2>
 <p>Use <code>ccbr_tools.pipeline.nextflow.run()</code> for local execution or SLURM driver submission. Existing calls still preview automatically and resume by default. Arguments are a sequence of tokens, not a shell command string: repeated options, spaces, negative values, and quoted tool arguments retain their boundaries.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ccbr_tools.pipeline.nextflow <span class="im">import</span> run</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -516,6 +524,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>preview=False</code> disables the automatic preflight preview; an explicit <code>-preview</code> always runs locally without submitting a job, even in SLURM mode. <code>debug=True</code> prints commands and writes any submission script without launching processes. Generic SLURM clusters are supported without a recognized cluster profile. Module loading and cluster environment defaults apply only on recognized clusters; use <code>hpc_modules=""</code> to disable module loading there. SLURM logs go to <code>log/slurm_%j.log</code>. The batch driver defaults to <code>-ansi-log false</code> to avoid repeated Nextflow progress snapshots in the log. To opt in to ANSI logging, pass <code>nextflow_args=["-ansi-log", "true"]</code>. Local runs and previews keep their existing logging behavior.</p>
 <p>The runner adds <code>-resume</code> unless a session is supplied (<code>-resume SESSION</code> or <code>-resume=SESSION</code>). <code>force_all=True</code> removes either form. Profiles from repeated <code>-profile</code> or <code>-profile=...</code> options are merged with the cluster and execution-mode profiles. Malformed profile lists raise <code>ValueError</code>.</p>
 <p>Preview, workflow, and submission failures raise <code>subprocess.CalledProcessError</code>. With <code>wait=True</code>, <code>sbatch --wait</code> also reports driver job failure; without it, successful submission does not imply workflow completion. Module and environment setup failures stop execution instead of being hidden by a later command.</p>
+</section>
 <section id="preparing-container-images" class="level2">
 <h2 class="anchored" data-anchor-id="preparing-container-images">Preparing container images</h2>
 <p>Call <code>ccbr_tools.pipeline.nextflow.cache_images()</code> from a pipeline’s <code>cache</code> subcommand. It returns sorted, unique image references with <code>dry_run=True</code>, or the local image paths reported by Nextflow otherwise. It doesn’t print the results itself.</p>
