@@ -637,7 +637,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="fnl" class="level4">
 <h4 class="anchored" data-anchor-id="fnl">fnl</h4>
 <p>Quarto HTML format with FNL branding guidelines</p>
-<p>First run <code>ccbr_tools quarto-add fnl</code>, then modify your <code>_quarto.yml</code> file with the following:</p>
+<p>In an existing Quarto project, run <code>ccbr_tools quarto-add fnl</code> (which runs <code>quarto add CCBR/quarto-fnl</code>), then modify your <code>_quarto.yml</code> as shown below. This requires Quarto on your PATH and network access to GitHub. To start a new document with example content instead, run <code>quarto use template CCBR/quarto-fnl</code>.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">website</span><span class="kw">:</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">...</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">page-footer:</span></span>
@@ -662,7 +662,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><a href="#ccbr_tools.templates.get_quarto_extensions">get_quarto_extensions</a></td>
-<td>List quarto extensions in this package</td>
+<td>List Quarto extensions documented by CCBR Tools.</td>
 </tr>
 <tr class="even">
 <td><a href="#ccbr_tools.templates.read_template">read_template</a></td>
@@ -670,7 +670,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td><a href="#ccbr_tools.templates.use_quarto_ext">use_quarto_ext</a></td>
-<td>Use a Quarto extension</td>
+<td>Use a Quarto extension from the CCBR GitHub organization.</td>
 </tr>
 <tr class="even">
 <td><a href="#ccbr_tools.templates.use_template">use_template</a></td>
@@ -681,7 +681,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="ccbr_tools.templates.get_quarto_extensions" class="level3">
 <h3 class="anchored" data-anchor-id="ccbr_tools.templates.get_quarto_extensions">get_quarto_extensions</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>templates.get_quarto_extensions()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>List quarto extensions in this package</p>
+<p>List Quarto extensions documented by CCBR Tools.</p>
 <section id="returns" class="level4 doc-section doc-section-returns">
 <h4 class="doc-section doc-section-returns anchored" data-anchor-id="returns">Returns</h4>
 <table class="caption-top table">
@@ -703,7 +703,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="examples" class="level4 doc-section doc-section-examples">
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h4>
-<div id="21a6cc04" class="cell" data-execution_count="1">
+<div id="403a15bc" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ccbr_tools.templates <span class="im">import</span> get_quarto_extensions</span>
@@ -767,7 +767,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="ccbr_tools.templates.use_quarto_ext" class="level3">
 <h3 class="anchored" data-anchor-id="ccbr_tools.templates.use_quarto_ext">use_quarto_ext</h3>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>templates.use_quarto_ext(ext_name)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Use a Quarto extension</p>
+<p>Use a Quarto extension from the CCBR GitHub organization.</p>
+<p>Runs <code>quarto add CCBR/quarto-{ext_name}</code> in the current directory.</p>
 <section id="parameters-1" class="level4 doc-section doc-section-parameters">
 <h4 class="doc-section doc-section-parameters anchored" data-anchor-id="parameters-1">Parameters</h4>
 <table class="caption-top table">
@@ -783,8 +784,32 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td>ext_name</td>
 <td><a href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></td>
-<td>The name of the extension in ccbr_tools</td>
+<td>The name of the Quarto extension (e.g.&nbsp;“fnl” for CCBR/quarto-fnl).</td>
 <td><em>required</em></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="raises" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h4>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Name</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td><a href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError">FileNotFoundError</a></td>
+<td>If Quarto is not installed or is not on PATH.</td>
+</tr>
+<tr class="even">
+<td></td>
+<td><a href="https://docs.python.org/3/library/subprocess.html#module-subprocess">subprocess</a>.<a href="https://docs.python.org/3/library/subprocess.html#subprocess.CalledProcessError">CalledProcessError</a></td>
+<td>If the quarto command fails.</td>
 </tr>
 </tbody>
 </table>
@@ -831,8 +856,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 </section>
-<section id="raises" class="level4 doc-section doc-section-raises">
-<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises">Raises</h4>
+<section id="raises-1" class="level4 doc-section doc-section-raises">
+<h4 class="doc-section doc-section-raises anchored" data-anchor-id="raises-1">Raises</h4>
 <table class="caption-top table">
 <thead>
 <tr class="header">

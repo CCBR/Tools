@@ -498,7 +498,7 @@ Options:
 
 Commands:
   send-email  Send an email (works on biowulf)
-  quarto-add  Add a quarto extension
+  quarto-add  Add a Quarto extension from the CCBR GitHub organization.
   install     Install a specific version of a CCBR software package,...
   cite        Print the citation in the desired format
   version     Print the version of ccbr_tools
@@ -539,18 +539,18 @@ Options:
 <h3 class="anchored" data-anchor-id="quarto-add">quarto-add</h3>
 <pre><code>Usage: ccbr_tools quarto-add [OPTIONS] EXT_NAME
 
-  Add a quarto extension
+  Add a Quarto extension from the CCBR GitHub organization.
+
+  Requires Quarto on PATH and runs `quarto add CCBR/quarto-{ext_name}`.
 
   Arguments:
-      ext_name    The name of the extension in ccbr_tools
+      ext_name    The name of the extension (e.g. "fnl" for CCBR/quarto-fnl)
 
   Examples:
       ccbr_tools quarto-add fnl
 
 Options:
   -h, --help  Show this message and exit.
-
-  Available extensions: fnl
 </code></pre>
 </section>
 <section id="install" class="level3">
