@@ -1,4 +1,4 @@
-## Tools development version
+## Tools 0.7.3
 
 - Warn that `ccbr_tools install` is deprecated in favor of the `ccbrpipeliner` module release process. (#258, @kelly-sovacool)
 - Fix documentation links to the pre-commit hooks reference and scripts directory. (#256, @kelly-sovacool)
