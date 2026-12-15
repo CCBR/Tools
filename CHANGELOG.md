@@ -1,6 +1,9 @@
 ## Tools development version
 
 - Disable ANSI progress logging by default in Nextflow Slurm batch jobs to keep their logs readable. (#263, @kelly-sovacool)
+
+## Tools 0.7.3
+
 - Warn that `ccbr_tools install` is deprecated in favor of the `ccbrpipeliner` module release process. (#258, @kelly-sovacool)
 - Fix documentation links to the pre-commit hooks reference and scripts directory. (#256, @kelly-sovacool)
 - `pipeline.nextflow.run()` no longer exports `SINGULARITY_CACHEDIR`, leaving the container engine's internal cache at the cluster module's per-user default. Pipelines should set Nextflow's `libraryDir` and `cacheDir` instead. `Cluster.env_vars` is now a method: call `hpc.env_vars()`. It no longer adds hardcoded Biowulf or FRCE `PATH` entries; when a pipeline launcher is called without the `ccbrpipeliner` module, it finds `spooker` next to the launcher or in the running Python environment. (#222, @kelly-sovacool)
