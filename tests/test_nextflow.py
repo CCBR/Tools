@@ -1,12 +1,13 @@
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 from unittest.mock import Mock
 
 import pytest
 
-from ccbr_tools.pipeline.hpc import FRCE, Biowulf, Cluster, GitHubActions
+from ccbr_tools.pipeline.hpc import FRCE, Biowulf, Cluster, GitHubActions, get_hpcname
 from ccbr_tools.pipeline.nextflow import cache_images, init, run
 from ccbr_tools.shell import exec_in_context
 
@@ -87,6 +88,8 @@ def test_cache_images_destination(tmp_path, monkeypatch):
     [
         ("not JSON", "Invalid Nextflow inspection output"),
         ('{"processes":null}', "Invalid Nextflow inspection output"),
+        ('{"processes":[null]}', "expected a process object"),
+        ('{"processes":[{"container":42}]}', "expected a container reference string"),
         ('{"processes":[{"container":null}]}', "did not report any containers"),
     ],
 )
@@ -105,6 +108,56 @@ def test_cache_images_reports_nextflow_failure(monkeypatch):
     with pytest.raises(RuntimeError, match="Cannot pull image") as failure:
         cache_images("main.nf", profile="singularity")
     assert failure.value.__cause__ is error
+
+
+def test_cache_images_with_nextflow(tmp_path, monkeypatch):
+    """Inspect a workflow and resolve a cached image without accessing a registry."""
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        profile, engine = "singularity", "singularity"
+        assert shutil.which("nextflow"), "Nextflow setup is required in GitHub Actions"
+    elif get_hpcname() == "biowulf":
+        profile, engine = "biowulf", "apptainer"
+        if not shutil.which("nextflow"):
+            pytest.skip("Load the Nextflow module to run this test on Biowulf")
+    else:
+        pytest.skip(
+            "Nextflow cache integration is tested on GitHub Actions and Biowulf"
+        )
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("NXF_OFFLINE", "true")
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    cached_image = cache_dir / "example.org-cache-test-1.img"
+    # Nextflow checks that the cached file exists; it never runs the image.
+    cached_image.touch()
+    workflow = tmp_path / "main.nf"
+    workflow.write_text(
+        """
+        process CACHE_TEST {
+            container 'docker://example.org/cache-test:1'
+            script:
+            'true'
+        }
+        workflow {
+            CACHE_TEST()
+        }
+        """
+    )
+    (tmp_path / "nextflow.config").write_text(
+        f"""
+        params.sif_cache = null
+        profiles {{
+            {profile} {{
+                {engine}.enabled = true
+                {engine}.cacheDir = params.sif_cache
+            }}
+        }}
+        """
+    )
+
+    assert cache_images(workflow, dry_run=True) == ["docker://example.org/cache-test:1"]
+    assert cache_images(workflow, destination=cache_dir) == [str(cached_image)]
 
 
 def test_init(tmp_path, data_dir):
@@ -166,6 +219,7 @@ def test_nextflow_hpc_cache_with_spaced_directory(tmp_path, monkeypatch, mode, c
         executable = bin_dir / name
         executable.write_text(script)
         executable.chmod(0o755)
+    monkeypatch.delenv("BASH_FUNC_module%%", raising=False)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     run("main.nf", mode=mode, hpc=cluster())
     assert (launch_dir / "cache.log").read_text().splitlines() == [
