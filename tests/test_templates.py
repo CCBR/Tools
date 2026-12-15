@@ -151,7 +151,7 @@ def generate_slurm_template():
         MEMORY="1G",
         PIPELINE="CCBR_nxf",
         MODULES=hpc.modules["nxf"],
-        ENV_VARS=hpc.env_vars,
+        ENV_VARS=hpc.env_vars(),
         RUN_COMMAND="nextflow run main.nf -stub",
         WORKFLOW_LOG=".nextflow.log",
     )

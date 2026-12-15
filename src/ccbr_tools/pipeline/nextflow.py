@@ -184,6 +184,7 @@ def run(
         hpc_partition (str, optional): SLURM partition for the driver job.
         env (mapping, optional): Environment variable overrides, applied after cluster defaults
             to previews, local execution, and the SLURM driver without changing os.environ.
+            For example, `{"NXF_VER": "25.10.0"}` selects the Nextflow version.
 
     Behavior:
         - Constructs the Nextflow command with appropriate arguments and profiles.
@@ -215,7 +216,7 @@ def run(
         if hpc and hpc_modules
         else ":"
     )
-    environment = hpc.env_vars if hpc else ""
+    environment = hpc.env_vars() if hpc else ""
     for key, value in (env or {}).items():
         if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key):
             raise ValueError(f"Invalid environment variable name: {key!r}")

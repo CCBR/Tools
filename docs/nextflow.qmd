@@ -21,7 +21,7 @@ run(
     hpc_partition="student",
     hpc_walltime="12:00:00",
     hpc_memory="4G",
-    env={"SINGULARITY_CACHEDIR": "/path/to/private-cache"},
+    env={"NXF_VER": "25.10.0"},
 )
 ```
 
@@ -30,6 +30,12 @@ directory; resolve workflow and argument paths before calling if they are relati
 to a different directory. `env` overrides cluster defaults for previews, local runs,
 and SLURM scripts without modifying the parent environment. Callers remain
 responsible for validating cache ownership and other application-specific policies.
+
+The runner does not set `APPTAINER_CACHEDIR` or `SINGULARITY_CACHEDIR`; the container
+engine's internal cache stays at the cluster module's per-user default. Configure the
+shared image library and writable image cache in the pipeline's Nextflow config with
+`apptainer.libraryDir`/`singularity.libraryDir` and `cacheDir` instead. Never point the
+engine's internal cache at the shared library.
 
 `preview=False` disables the automatic preflight preview; an explicit `-preview`
 always runs locally without submitting a job, even in SLURM mode. `debug=True`

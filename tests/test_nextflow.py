@@ -197,14 +197,14 @@ def test_nextflow_hpc(hpc, modules, monkeypatch):
     run("CCBR/CHAMPAGNE", hpc=hpc, hpc_modules=modules, preview=False)
     script = process.call_args.args[0][2]
     assert f"module load {modules}\n" in script
-    assert hpc.env_vars in script
+    assert hpc.env_vars() in script
     assert f"-profile {hpc.name}" in script
 
 
 @pytest.mark.parametrize("mode", ["local", "slurm"])
 @pytest.mark.parametrize("cluster", [Biowulf, FRCE])
-def test_nextflow_hpc_cache_with_spaced_directory(tmp_path, monkeypatch, mode, cluster):
-    """Preview and workflow use the correct cache in a directory with spaces."""
+def test_nextflow_hpc_env_overrides(tmp_path, monkeypatch, mode, cluster):
+    """Preview and workflow get env overrides but not a launcher-set engine cache."""
     launch_dir = tmp_path / "analysis directory"
     launch_dir.mkdir()
     monkeypatch.chdir(launch_dir)
@@ -212,7 +212,11 @@ def test_nextflow_hpc_cache_with_spaced_directory(tmp_path, monkeypatch, mode, c
     bin_dir.mkdir()
     executables = {
         "module": "#!/usr/bin/env bash\nexit 0\n",
-        "nextflow": '#!/usr/bin/env bash\nprintf "%s\\n" "$SINGULARITY_CACHEDIR" >> cache.log\n',
+        "nextflow": (
+            "#!/usr/bin/env bash\n"
+            'printf "%s|%s|%s\\n" "$NXF_VER" "${SINGULARITY_CACHEDIR-unset}" '
+            '"${APPTAINER_CACHEDIR-unset}" >> env.log\n'
+        ),
         "sbatch": '#!/usr/bin/env bash\nexec bash "$1"\n',
     }
     for name, script in executables.items():
@@ -220,10 +224,12 @@ def test_nextflow_hpc_cache_with_spaced_directory(tmp_path, monkeypatch, mode, c
         executable.write_text(script)
         executable.chmod(0o755)
     monkeypatch.delenv("BASH_FUNC_module%%", raising=False)
+    monkeypatch.delenv("SINGULARITY_CACHEDIR", raising=False)
+    monkeypatch.delenv("APPTAINER_CACHEDIR", raising=False)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
-    run("main.nf", mode=mode, hpc=cluster())
-    assert (launch_dir / "cache.log").read_text().splitlines() == [
-        str(launch_dir / ".singularity")
+    run("main.nf", mode=mode, hpc=cluster(), env={"NXF_VER": "25.10.0"})
+    assert (launch_dir / "env.log").read_text().splitlines() == [
+        "25.10.0|unset|unset"
     ] * 2
 
 
@@ -459,7 +465,7 @@ def test_setup_failure_stops_execution(tmp_path):
     """Cluster setup errors must not be hidden by a successful workflow command."""
     hpc = Cluster()
     hpc.name = "test"
-    hpc.env_vars = "false"
+    hpc.env_vars = lambda: "false"
     with pytest.raises(subprocess.CalledProcessError) as error:
         run("main.nf", cwd=tmp_path, hpc=hpc, hpc_modules="", preview=False)
     assert error.value.returncode == 1

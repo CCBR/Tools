@@ -5,13 +5,16 @@ Use [](`~ccbr_tools.pipeline.hpc.get_hpc`) to retrieve an HPC Cluster instance,
 which contains default attributes for supported clusters.
 """
 
+import os
 import pathlib
 import re
 import shlex
 import shutil
+import sys
+import sysconfig
 
 from ..shell import shell_run
-from .cache import get_sif_cache_dir, get_singularity_cachedir
+from .cache import get_sif_cache_dir
 
 
 class Cluster:
@@ -23,15 +26,38 @@ class Cluster:
         modules (dict): A dictionary containing the modules installed on the cluster.
             The keys are the module names and the values are the corresponding versions.
         singularity_sif_dir (str): The directory where Singularity SIF files are stored.
-        env_vars (str): A string representing the environment variables to be set on the cluster.
+        env_vars (callable): A method that returns shell commands to set up the cluster environment.
     """
 
     SPOOK_DIR = pathlib.Path("/tmp/spook")
 
     def __init__(self):
         self.name = None
-        self.env_vars = (
-            f"export SINGULARITY_CACHEDIR={shlex.quote(get_singularity_cachedir())}"
+
+    def env_vars(self) -> str:
+        """Return shell commands that set up the cluster environment.
+
+        The container engine's internal cache (``APPTAINER_CACHEDIR`` or
+        ``SINGULARITY_CACHEDIR``) is intentionally left at the cluster module's
+        per-user default. Pipelines configure Nextflow's shared image library
+        (``libraryDir``) and writable image cache (``cacheDir``) instead.
+        Use the ``env`` argument of `~ccbr_tools.pipeline.nextflow.run` to
+        override environment variables for a specific run.
+
+        Command-line tools such as ``spooker`` normally come from the
+        ``ccbrpipeliner`` module. If a pipeline's launcher is called directly
+        without the module, append the directory where ``spooker`` was installed
+        alongside the running ``ccbr_tools``, without cluster-specific paths.
+
+        Returns:
+            str: Shell commands to run before launching a pipeline.
+        """
+        scripts_dir = _ccbr_tools_scripts_dir()
+        if not scripts_dir:
+            return ""
+        return (
+            "if ! command -v spooker >/dev/null 2>&1; then "
+            f'export PATH="$PATH":{shlex.quote(str(scripts_dir))}; fi'
         )
 
     def __repr__(self):
@@ -78,7 +104,7 @@ class Biowulf(Cluster):
         name (str): The name of the cluster.
         modules (dict): A dictionary mapping module names to their corresponding commands.
         singularity_sif_dir (str): The directory path for Singularity SIF files.
-        env_vars (str): A string representing the environment variables to be set on the cluster.
+        env_vars (callable): A method that returns shell commands to set up the cluster environment.
     """
 
     GROUP = "CCBR_Pipeliner"
@@ -90,7 +116,6 @@ class Biowulf(Cluster):
     def __init__(self):
         super().__init__()
         self.name = "biowulf"
-        self.env_vars += '\nif ! command -v spooker 2>&1 >/dev/null; then export PATH="$PATH:/data/CCBR_Pipeliner/Tools/ccbr_tools/v0.4/bin/"; fi'
 
     # def spook(self, file, subdir=None):
     #     dest_dir = self.SPOOK_DIR / subdir if subdir else self.SPOOK_DIR
@@ -112,7 +137,7 @@ class FRCE(Cluster):
         name (str): The name of the cluster.
         modules (dict): A dictionary mapping module names to their corresponding commands.
         singularity_sif_dir (str): The directory path for Singularity SIF files.
-        env_vars (str): A string representing the environment variables to be set on the cluster.
+        env_vars (callable): A method that returns shell commands to set up the cluster environment.
     """
 
     GROUP = "nci-frederick-ccbr-pipelines"
@@ -126,9 +151,6 @@ class FRCE(Cluster):
     def __init__(self):
         super().__init__()
         self.name = "frce"
-        self.env_vars = (
-            f"{self.env_vars}\nexport PATH=${{PATH}}:/mnt/projects/CCBR-Pipelines/bin"
-        )
 
 
 class GitHubActions(Cluster):
@@ -137,6 +159,24 @@ class GitHubActions(Cluster):
     def __init__(self):
         super().__init__()
         self.name = "gha"
+
+
+def _ccbr_tools_scripts_dir():
+    """Find the directory containing the ``spooker`` installed with ccbr_tools.
+
+    Checks the launcher's directory first, since ``pip install --target`` puts
+    console scripts next to the pipeline's own entry point, then the running
+    interpreter's scripts directory.
+    """
+    candidates = []
+    if sys.argv and sys.argv[0]:
+        candidates.append(pathlib.Path(sys.argv[0]).resolve().parent)
+    candidates.append(pathlib.Path(sysconfig.get_path("scripts")))
+    for directory in candidates:
+        spooker = directory / "spooker"
+        if spooker.is_file() and os.access(spooker, os.X_OK):
+            return directory
+    return None
 
 
 def get_hpc(debug=False):

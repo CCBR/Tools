@@ -1,4 +1,5 @@
 import io
+import os
 import subprocess
 import sys
 
@@ -25,7 +26,6 @@ def test_hpc_frce():
     hpc = get_hpc(debug="frce")
     assert hpc
     assert hpc.name == "frce"
-    assert "/mnt/projects/CCBR-Pipelines/bin" in hpc.env_vars
     assert hpc.singularity_sif_dir == "/mnt/projects/CCBR-Pipelines/SIFs"
     assert "mamba activate " in hpc.CONDA_ACTIVATE
 
@@ -37,23 +37,67 @@ def test_hpc_none():
 
 
 @pytest.mark.parametrize("cluster", [" ", "biowulf", "frce"])
-@pytest.mark.parametrize(
-    "directory", ["output with spaces", "output;touch injected;#", "output's value"]
-)
-def test_cache_path_is_shell_quoted(tmp_path, monkeypatch, cluster, directory):
-    """Cluster environment setup preserves paths without evaluating shell syntax."""
-    output_dir = tmp_path / directory
-    output_dir.mkdir()
-    monkeypatch.chdir(output_dir)
+def test_env_vars_leave_engine_cache_unset(cluster):
+    """Cluster setup is valid shell and leaves the engine's cache to the module."""
     hpc = get_hpc(debug=cluster)
+    env = {k: v for k, v in os.environ.items() if not k.endswith("_CACHEDIR")}
     result = subprocess.run(
-        ["bash", "-eu", "-c", f'{hpc.env_vars}\nprintf "%s" "$SINGULARITY_CACHEDIR"'],
+        [
+            "bash",
+            "-eu",
+            "-c",
+            (
+                f"{hpc.env_vars()}\n"
+                'printf "%s|%s" "${SINGULARITY_CACHEDIR-unset}" "${APPTAINER_CACHEDIR-unset}"'
+            ),
+        ],
         check=True,
         capture_output=True,
         text=True,
+        env=env,
     )
-    assert result.stdout == str(output_dir / ".singularity")
-    assert not (output_dir / "injected").exists()
+    assert result.stdout == "unset|unset"
+
+
+def _write_spooker(directory):
+    directory.mkdir(parents=True)
+    spooker = directory / "spooker"
+    spooker.write_text("#!/usr/bin/env bash\n")
+    spooker.chmod(0o755)
+    return spooker
+
+
+def _env_path(command, path):
+    return subprocess.run(
+        ["bash", "-eu", "-c", f'{command}\nprintf "%s" "$PATH"'],
+        check=True,
+        capture_output=True,
+        text=True,
+        env={"PATH": path},
+    ).stdout
+
+
+@pytest.mark.parametrize("cluster", ["biowulf", "frce"])
+def test_env_vars_find_spooker_for_direct_launch(tmp_path, monkeypatch, cluster):
+    """A launcher run without the module finds spooker from its own install."""
+    launcher_dir = tmp_path / "pipeline install;$HOME" / "bin"
+    scripts_dir = tmp_path / "python env" / "bin"
+    monkeypatch.setattr(sys, "argv", [str(launcher_dir / "pipeline")])
+    monkeypatch.setattr(
+        "ccbr_tools.pipeline.hpc.sysconfig.get_path", lambda name: str(scripts_dir)
+    )
+    hpc = get_hpc(debug=cluster)
+    assert hpc.env_vars() == ""
+
+    _write_spooker(scripts_dir)
+    assert _env_path(hpc.env_vars(), "/usr/bin:/bin") == f"/usr/bin:/bin:{scripts_dir}"
+
+    _write_spooker(launcher_dir)
+    command = hpc.env_vars()
+    assert _env_path(command, "/usr/bin:/bin") == f"/usr/bin:/bin:{launcher_dir}"
+    module_bin = tmp_path / "module bin"
+    _write_spooker(module_bin)
+    assert _env_path(command, f"{module_bin}:/bin") == f"{module_bin}:/bin"
 
 
 def test_hpcname_type():
@@ -83,6 +127,9 @@ def test_hpcname_print_output():
     )
 
 
+@pytest.mark.skipif(
+    bool(get_hpcname()), reason="get_hpcname prints a name when it detects a cluster"
+)
 def test_hpcname_cli():
     """Test hpcname cli."""
     out = shell_run("get_hpcname", shell=True, capture_output=True, text=True).strip()
