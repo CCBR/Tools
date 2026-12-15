@@ -189,7 +189,8 @@ def run(
     Behavior:
         - Constructs the Nextflow command with appropriate arguments and profiles.
         - Adds or removes the '-resume' flag based on force_all.
-        - For SLURM mode, generates a SLURM submission script and submits it via sbatch.
+        - For SLURM mode, submits a driver via sbatch with ANSI logging disabled
+          by default. An explicit Nextflow ANSI flag overrides the default.
         - For local mode, optionally loads modules and environment variables before running Nextflow.
         - Shows a preview of the pipeline execution before running.
         - Supports generic SLURM clusters without requiring a recognized HPC environment.
@@ -232,6 +233,8 @@ def run(
             )
 
     if mode == "slurm" and not explicit_preview:
+        if "-ansi-log" not in args and "-ansi" not in args:
+            nextflow_command += " -ansi-log false"
         slurm_filename = "submit_slurm.sh"
         (launch_dir / "log").mkdir(exist_ok=True)
         use_template(

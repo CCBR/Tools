@@ -43,7 +43,10 @@ prints commands and writes any submission script without launching processes.
 Generic SLURM clusters are supported without a recognized cluster profile.
 Module loading and cluster environment defaults apply only on recognized clusters;
 use `hpc_modules=""` to disable module loading there. SLURM logs go to
-`log/slurm_%j.log`.
+`log/slurm_%j.log`. The batch driver defaults to `-ansi-log false` to avoid
+repeated Nextflow progress snapshots in the log. To opt in to ANSI logging,
+pass `nextflow_args=["-ansi-log", "true"]`. Local runs and previews keep
+their existing logging behavior.
 
 The runner adds `-resume` unless a session is supplied (`-resume SESSION` or
 `-resume=SESSION`). `force_all=True` removes either form. Profiles from repeated
