@@ -65,6 +65,46 @@ def test_get_manifest_missing_or_unclosed(tmp_path):
         get_manifest(config)
 
 
+def test_get_manifest_ignores_chained_expressions(tmp_path):
+    config = tmp_path / "nextflow.config"
+    config.write_text(
+        """\
+manifest {
+    name = 'pipeline' // base name
+        .toUpperCase()
+    description = 'computed'
+        /* explanation */ ?.trim()
+    version = '1.2.3'
+}
+""",
+        encoding="utf-8",
+    )
+    assert get_manifest(config) == {"version": "1.2.3"}
+
+
+def test_get_manifest_ignores_slashy_string_contents(tmp_path):
+    config = tmp_path / "nextflow.config"
+    config.write_text(
+        r"""params.ratio = 12 / 3
+params.pattern = /\{\/regex/
+manifest {
+    name = 'pipeline'
+    slashy = /
+        description = 'not a field'
+    /
+    dollarSlashy = $/
+        name = 'not a field'
+        $/$$
+        homePage = 'not a field either'
+    /$
+    version = '1.2.3'
+}
+""",
+        encoding="utf-8",
+    )
+    assert get_manifest(config) == {"name": "pipeline", "version": "1.2.3"}
+
+
 @pytest.mark.parametrize(
     ("cluster", "profile"),
     [

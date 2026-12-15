@@ -26,6 +26,9 @@ from .util import copy_config
 _CONFIG_TOKEN = re.compile(
     r"""
     //[^\n]* | /\*.*?(?:\*/|\Z)
+    | \$/ (?: \$[$/] | (?!\$[$/]|/\$). )* /\$
+    # A slash after an expression opener can begin a string, not division.
+    | (?:[=~(:,?\[]|\breturn\b)\s*/(?![/*])(?:\\/|[^/\\]|\\(?!/))*/
     | ^[ \t]*manifest[ \t]*\{
     | ^[ \t]*(?P<key>[A-Za-z_]\w*)[ \t]*=[ \t]*
         (?P<quote>['"])(?P<value>(?:(?!(?P=quote))[^\\\n])*)(?P=quote)
@@ -35,6 +38,9 @@ _CONFIG_TOKEN = re.compile(
     | [\{\}]
     """,
     re.MULTILINE | re.DOTALL | re.VERBOSE,
+)
+_CONTINUED_ASSIGNMENT = re.compile(
+    r"(?:\s|//[^\n]*|/\*(?:[^*]|\*(?!/))*\*/)*(?:[?*]?\.|::)"
 )
 
 
@@ -67,8 +73,11 @@ def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
                 return fields
         elif in_manifest and depth == 1 and (key := token["key"]) is not None:
             value = token["value"]
-            if token["quote"] == "'" or not re.search(r"\$(?:\{|[A-Za-z_])", value):
-                fields[key] = value
+            if _CONTINUED_ASSIGNMENT.match(config, token.end()):
+                continue
+            if token["quote"] == '"' and re.search(r"\$(?:\{|[A-Za-z_])", value):
+                continue
+            fields[key] = value
     if in_manifest:
         raise ValueError(f"Unclosed manifest block in {config_path}")
     return fields
