@@ -1,5 +1,6 @@
 ## Tools development version
 
+- Add `get_manifest()` to read literal Nextflow pipeline metadata without starting Nextflow. (#262, @kelly-sovacool)
 - Disable ANSI progress logging by default in Nextflow Slurm batch jobs to keep their logs readable. (#263, @kelly-sovacool)
 
 ## Tools 0.7.3

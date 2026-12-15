@@ -23,6 +23,122 @@ from ..templates import use_template
 from .hpc import Cluster, get_hpc
 from .util import copy_config
 
+_MANIFEST_BLOCK = re.compile(r"^\s*manifest\s*\{")
+_MANIFEST_FIELD = re.compile(
+    r"""^\s*(?P<key>[A-Za-z_]\w*)\s*=\s*
+    (?P<quote>['"])(?P<value>(?:(?!(?P=quote))[^\\\n])*)(?P=quote)\s*$
+    """,
+    re.VERBOSE,
+)
+
+
+def _config_line(
+    line: str,
+    in_block_comment: bool,
+    multiline_quote: str | None,
+) -> tuple[str, int, bool, str | None]:
+    """Strip comments and count braces outside quoted strings."""
+    code = []
+    depth_change = 0
+    quote = None
+    index = 0
+    while index < len(line):
+        char = line[index]
+        following = line[index + 1 : index + 2]
+        if multiline_quote:
+            if line.startswith(multiline_quote, index):
+                multiline_quote = None
+                index += 3
+            elif char == "\\":
+                index += 2
+            else:
+                index += 1
+            continue
+        if in_block_comment:
+            if char == "*" and following == "/":
+                in_block_comment = False
+                index += 2
+                continue
+        elif quote:
+            code.append(char)
+            if char == "\\":
+                index += 1
+                if index < len(line):
+                    code.append(line[index])
+            elif char == quote:
+                quote = None
+        elif line.startswith(("'''", '"""'), index):
+            multiline_quote = line[index : index + 3]
+            index += 3
+            continue
+        elif char in {"'", '"'}:
+            quote = char
+            code.append(char)
+        elif char == "/" and following == "/":
+            break
+        elif char == "/" and following == "*":
+            in_block_comment = True
+            index += 2
+            continue
+        else:
+            code.append(char)
+            depth_change += (char == "{") - (char == "}")
+        index += 1
+    return "".join(code), depth_change, in_block_comment, multiline_quote
+
+
+def get_manifest(config_path: str | os.PathLike[str]) -> dict[str, str]:
+    """Read literal fields from the first top-level ``manifest {}`` block.
+
+    Supports top-level fields written as single-line, single- or double-quoted
+    assignments without escapes or interpolation. Ordinary ``//`` and ``/* */``
+    comments and nested blocks are ignored. This is not a Groovy parser and
+    does not evaluate other Groovy syntax or resolve includes or profiles.
+
+    Returns an empty dict if there is no supported manifest. Read errors
+    propagate; an unclosed manifest block raises ``ValueError``.
+    """
+    config = pathlib.Path(config_path).read_text(encoding="utf-8")
+    fields = {}
+    depth = 0
+    config_depth = 0
+    in_manifest = False
+    in_block_comment = False
+    multiline_quote = None
+    pending_field = None
+    for line in config.splitlines():
+        code, depth_change, in_block_comment, multiline_quote = _config_line(
+            line, in_block_comment, multiline_quote
+        )
+        if not in_manifest:
+            if config_depth == 0 and _MANIFEST_BLOCK.match(code):
+                in_manifest = True
+                depth = depth_change
+                if depth == 0:
+                    return fields
+            else:
+                config_depth += depth_change
+            continue
+        stripped = code.strip()
+        if pending_field and stripped:
+            if not stripped.startswith(
+                (".", "?.", "*.", "::", "+", "-", "*", "/", "%", "&&", "||")
+            ):
+                fields[pending_field[0]] = pending_field[1]
+            pending_field = None
+        if depth == 1 and (match := _MANIFEST_FIELD.fullmatch(code)):
+            value = match["value"]
+            if match["quote"] == "'" or not re.search(r"\$(?:\{|[A-Za-z_])", value):
+                pending_field = (match["key"], value)
+        depth += depth_change
+        if depth == 0:
+            if pending_field:
+                fields[pending_field[0]] = pending_field[1]
+            return fields
+    if in_manifest:
+        raise ValueError(f"Unclosed manifest block in {config_path}")
+    return fields
+
 
 def init(output, repo_base, pipeline_name="pipeline"):
     """Initialize the launch directory by copying the system default config files"""
