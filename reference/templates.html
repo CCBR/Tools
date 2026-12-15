@@ -627,7 +627,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="templates" class="level3">
 <h3 class="anchored" data-anchor-id="templates">Templates</h3>
 <ul>
-<li><code>submit_slurm.sh</code> – slurm submission script template</li>
+<li><code>submit_slurm.sh</code> – slurm submission script template. After <code>RUN_COMMAND</code> exits, <code>jobby</code> summarizes the Slurm jobs in <code>WORKFLOW_LOG</code>, a Bash expression for the Nextflow or Snakemake log path. Leave <code>WORKFLOW_LOG</code> empty to skip <code>jobby</code>.</li>
 <li><code>mkdocs-fnl</code> - theme for websites built with mkdocs material.</li>
 <li><code>pkgdown-fnl</code> - theme for R package websites built with pkgdown.</li>
 </ul>
@@ -703,7 +703,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="examples" class="level4 doc-section doc-section-examples">
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples">Examples</h4>
-<div id="1ccacf03" class="cell" data-execution_count="1">
+<div id="21a6cc04" class="cell" data-execution_count="1">
 <details open="" class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ccbr_tools.templates <span class="im">import</span> get_quarto_extensions</span>
@@ -857,7 +857,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="examples-3" class="level4 doc-section doc-section-examples">
 <h4 class="doc-section doc-section-examples anchored" data-anchor-id="examples-3">Examples</h4>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> use_template(<span class="st">"submit_slurm.sh"</span>, output_filepath<span class="op">=</span><span class="st">"./submit_slurm.sh"</span>, MEMORY<span class="op">=</span><span class="st">'1G'</span>, WALLTIME<span class="op">=</span><span class="st">"1-00:00:00"</span>, PIPELINE<span class="op">=</span><span class="st">"CCBR_nxf"</span>, MODULES<span class="op">=</span><span class="st">"ccbrpipeliner nextflow"</span>, ENV_VARS<span class="op">=</span><span class="st">""</span>, RUN_COMMAND<span class="op">=</span><span class="st">"nextflow run main.nf -stub"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">&gt;&gt;&gt;</span> use_template(<span class="st">"submit_slurm.sh"</span>, output_filepath<span class="op">=</span><span class="st">"./submit_slurm.sh"</span>, MEMORY<span class="op">=</span><span class="st">'1G'</span>, WALLTIME<span class="op">=</span><span class="st">"1-00:00:00"</span>, PIPELINE<span class="op">=</span><span class="st">"CCBR_nxf"</span>, MODULES<span class="op">=</span><span class="st">"ccbrpipeliner nextflow"</span>, ENV_VARS<span class="op">=</span><span class="st">""</span>, RUN_COMMAND<span class="op">=</span><span class="st">"nextflow run main.nf -stub"</span>, WORKFLOW_LOG<span class="op">=</span><span class="st">".nextflow.log"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>
