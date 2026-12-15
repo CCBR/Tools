@@ -26,7 +26,6 @@ def test_hpc_frce():
     hpc = get_hpc(debug="frce")
     assert hpc
     assert hpc.name == "frce"
-    assert "/mnt/projects/CCBR-Pipelines/bin" in hpc.env_vars()
     assert hpc.singularity_sif_dir == "/mnt/projects/CCBR-Pipelines/SIFs"
     assert "mamba activate " in hpc.CONDA_ACTIVATE
 

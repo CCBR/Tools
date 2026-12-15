@@ -40,6 +40,10 @@ class Cluster:
         Use the ``env`` argument of `~ccbr_tools.pipeline.nextflow.run` to
         override environment variables for a specific run.
 
+        Command-line tools such as ``spooker`` come from the environment that
+        provides ``ccbr_tools`` (e.g. the ``ccbrpipeliner`` module), so no
+        cluster-specific ``PATH`` entries are added.
+
         Returns:
             str: Shell commands to run before launching a pipeline.
         """
@@ -102,18 +106,6 @@ class Biowulf(Cluster):
         super().__init__()
         self.name = "biowulf"
 
-    def env_vars(self) -> str:
-        """Return shell commands that set up the Biowulf environment."""
-        return "\n".join(
-            filter(
-                None,
-                (
-                    super().env_vars(),
-                    'if ! command -v spooker 2>&1 >/dev/null; then export PATH="$PATH:/data/CCBR_Pipeliner/Tools/ccbr_tools/v0.7/bin/"; fi',
-                ),
-            )
-        )
-
     # def spook(self, file, subdir=None):
     #     dest_dir = self.SPOOK_DIR / subdir if subdir else self.SPOOK_DIR
     #     dest_dir.mkdir(parents=True, exist_ok=True)
@@ -148,18 +140,6 @@ class FRCE(Cluster):
     def __init__(self):
         super().__init__()
         self.name = "frce"
-
-    def env_vars(self) -> str:
-        """Return shell commands that set up the FRCE environment."""
-        return "\n".join(
-            filter(
-                None,
-                (
-                    super().env_vars(),
-                    "export PATH=${PATH}:/mnt/projects/CCBR-Pipelines/bin",
-                ),
-            )
-        )
 
 
 class GitHubActions(Cluster):
