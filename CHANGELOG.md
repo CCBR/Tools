@@ -1,5 +1,7 @@
 ## Tools development version
 
+- Add `ccbr_tools.pipeline.nextflow.cache_images()` so pipelines can list or prepare container images using the detected cluster profile. (#253, @kelly-sovacool)
+
 ## Tools 0.7.2
 
 - `pipeline.nextflow.run()` improvements (#246, @kelly-sovacool)
