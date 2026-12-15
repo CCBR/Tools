@@ -87,6 +87,9 @@ def test_hpcname_print_output():
     )
 
 
+@pytest.mark.skipif(
+    get_hpcname() == "biowulf", reason="get_hpcname prints the cluster name on Biowulf"
+)
 def test_hpcname_cli():
     """Test hpcname cli."""
     out = shell_run("get_hpcname", shell=True, capture_output=True, text=True).strip()
