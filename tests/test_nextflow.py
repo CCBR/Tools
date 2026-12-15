@@ -382,6 +382,7 @@ def test_slurm_options_and_explicit_preview(tmp_path, monkeypatch):
     assert "export CACHE='private cache'" in script
     assert "modules=()" in script
     assert "-profile slurm" in script
+    assert 'workflow_log="${NXF_LOG_FILE:-.nextflow.log}"' in script
     process.reset_mock()
     run(
         "main.nf", cwd=tmp_path, mode="slurm", hpc=Cluster(), nextflow_args=["-preview"]
