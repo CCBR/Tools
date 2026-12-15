@@ -5,6 +5,8 @@ subtitle: CLI utilities in CCBR Tools
 
 ## Main CLI
 
+`ccbr_tools install` is deprecated. Use the `ccbrpipeliner` module release process instead.
+
 ```{python}
 #| echo: false
 #| output: asis

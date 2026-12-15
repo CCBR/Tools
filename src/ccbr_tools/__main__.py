@@ -189,11 +189,18 @@ def install(tool_name, version_tag, run, branch_tag, software_type, hpc):
     """
     Install a specific version of a CCBR software package, tool, or pipeline on a supported HPC.
 
+    Deprecated: use the ccbrpipeliner module release process instead.
+
     \b
     Args:
         tool_name (str): The name of the software package to install.
         version_tag (str): The version tag to install.
     """
+    click.echo(
+        "Warning: ccbr_tools install is deprecated. "
+        "Use the ccbrpipeliner module release process instead.",
+        err=True,
+    )
     install_software(
         tool_name,
         version_tag,

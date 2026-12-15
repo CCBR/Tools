@@ -1,4 +1,5 @@
 import os
+import subprocess
 
 import pytest
 
@@ -96,8 +97,25 @@ def test_quarto_add(tmp_path, monkeypatch):
 
 
 def test_install():
-    """Test install."""
-    output = shell_run("ccbr_tools install champagne v0.3.0 --hpc biowulf", check=False)
+    """Warn on stderr without changing the dry-run script on stdout."""
+    result = subprocess.run(
+        ["ccbr_tools", "install", "champagne", "v0.3.0", "--hpc", "biowulf"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert "ccbr_tools install is deprecated" in result.stderr
+    assert "ccbrpipeliner module release process" in result.stderr
+    output = result.stdout
+    assert "deprecated" not in output
     assert "mamba activate /" in output
     assert "pip install git+https://github.com/CCBR/CHAMPAGNE.git@v0.3.0" in output
     assert "v0.3.0" in output
+
+
+def test_install_help():
+    """Show the replacement release process in the install help."""
+    help_text = shell_run("ccbr_tools install --help")
+    assert (
+        "Deprecated: use the ccbrpipeliner module release process instead." in help_text
+    )
