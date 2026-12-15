@@ -78,6 +78,7 @@ def test_submit_slurm_runs_jobby_after_workflow(
     )
     result = subprocess.run(
         ["bash", script],
+        check=False,
         cwd=tmp_path,
         env={**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"},
         capture_output=True,
@@ -100,6 +101,7 @@ def test_submit_slurm_skips_jobby(tmp_path, workflow_log, message):
     script = render_submit_slurm(tmp_path, "true", workflow_log)
     result = subprocess.run(
         ["bash", script],
+        check=False,
         cwd=tmp_path,
         env={**os.environ, "PATH": "/usr/bin:/bin"},
         capture_output=True,
@@ -107,6 +109,37 @@ def test_submit_slurm_skips_jobby(tmp_path, workflow_log, message):
     )
     assert result.returncode == 0
     assert result.stderr.strip() == message
+
+
+@pytest.mark.parametrize("workflow_status", [0, 3])
+def test_submit_slurm_skips_jobby_when_workflow_log_is_missing(
+    tmp_path, workflow_status
+):
+    """Test that a missing log skips jobby and preserves the workflow status."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    workflow = bin_dir / "workflow"
+    workflow.write_text(f"#!/usr/bin/env bash\nexit {workflow_status}\n")
+    workflow.chmod(0o755)
+    jobby = bin_dir / "jobby"
+    jobby.write_text("#!/usr/bin/env bash\necho invoked >> jobby-calls.txt\n")
+    jobby.chmod(0o755)
+    script = render_submit_slurm(tmp_path, "workflow", "missing.log")
+
+    result = subprocess.run(
+        ["bash", script],
+        check=False,
+        cwd=tmp_path,
+        env={**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"},
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == workflow_status
+    assert result.stderr.strip() == (
+        "Skipping jobby: workflow log not found at missing.log"
+    )
+    assert not (tmp_path / "jobby-calls.txt").exists()
 
 
 def generate_slurm_template():
