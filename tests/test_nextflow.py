@@ -6,9 +6,105 @@ from unittest.mock import Mock
 
 import pytest
 
-from ccbr_tools.pipeline.hpc import FRCE, Biowulf, Cluster
-from ccbr_tools.pipeline.nextflow import init, run
+from ccbr_tools.pipeline.hpc import FRCE, Biowulf, Cluster, GitHubActions
+from ccbr_tools.pipeline.nextflow import cache_images, init, run
 from ccbr_tools.shell import exec_in_context
+
+
+@pytest.mark.parametrize(
+    ("cluster", "profile"),
+    [
+        (Biowulf, "biowulf"),
+        (FRCE, "frce"),
+        (GitHubActions, "singularity"),
+        (Cluster, "singularity"),
+    ],
+)
+def test_cache_images_dry_run(monkeypatch, cluster, profile):
+    monkeypatch.setattr("ccbr_tools.pipeline.nextflow.get_hpc", cluster)
+    inspect = Mock(
+        return_value=Mock(
+            stdout=json.dumps(
+                {
+                    "processes": [
+                        {"container": "example/z:1"},
+                        {},
+                        {"container": "example/a:1"},
+                        {"container": "example/z:1"},
+                        {"container": None},
+                    ]
+                }
+            )
+        )
+    )
+    monkeypatch.setattr("ccbr_tools.pipeline.nextflow.subprocess.run", inspect)
+
+    assert cache_images(pathlib.Path("main file.nf"), dry_run=True) == [
+        "example/a:1",
+        "example/z:1",
+    ]
+    inspect.assert_called_once_with(
+        ["nextflow", "inspect", "main file.nf", "-profile", profile, "-format", "json"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_cache_images_destination(tmp_path, monkeypatch):
+    destination = tmp_path / "custom cache"
+    inspect = Mock(
+        return_value=Mock(stdout='{"processes":[{"container":"/images/example.sif"}]}')
+    )
+    monkeypatch.setattr("ccbr_tools.pipeline.nextflow.subprocess.run", inspect)
+    detect = Mock()
+    monkeypatch.setattr("ccbr_tools.pipeline.nextflow.get_hpc", detect)
+
+    assert cache_images("main.nf", profile="apptainer", destination=destination) == [
+        "/images/example.sif"
+    ]
+    detect.assert_not_called()
+    inspect.assert_called_once_with(
+        [
+            "nextflow",
+            "inspect",
+            "main.nf",
+            "-profile",
+            "apptainer",
+            "-format",
+            "json",
+            f"--sif_cache={destination}",
+            "-concretize",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+@pytest.mark.parametrize(
+    ("stdout", "message"),
+    [
+        ("not JSON", "Invalid Nextflow inspection output"),
+        ('{"processes":null}', "Invalid Nextflow inspection output"),
+        ('{"processes":[{"container":null}]}', "did not report any containers"),
+    ],
+)
+def test_cache_images_invalid_inspection(monkeypatch, stdout, message):
+    inspect = Mock(return_value=Mock(stdout=stdout))
+    monkeypatch.setattr("ccbr_tools.pipeline.nextflow.subprocess.run", inspect)
+    with pytest.raises(RuntimeError, match=message):
+        cache_images("main.nf", profile="singularity")
+
+
+def test_cache_images_reports_nextflow_failure(monkeypatch):
+    error = subprocess.CalledProcessError(1, ["nextflow"], output="Cannot pull image")
+    monkeypatch.setattr(
+        "ccbr_tools.pipeline.nextflow.subprocess.run", Mock(side_effect=error)
+    )
+    with pytest.raises(RuntimeError, match="Cannot pull image") as failure:
+        cache_images("main.nf", profile="singularity")
+    assert failure.value.__cause__ is error
 
 
 def test_init(tmp_path, data_dir):
