@@ -484,6 +484,7 @@ ul.task-list li input[type="checkbox"] {
 <section id="tools-development-version" class="level2">
 <h2 class="anchored" data-anchor-id="tools-development-version">Tools development version</h2>
 <ul>
+<li>Fix documentation links to the pre-commit hooks reference and scripts directory. (#256, <span class="citation" data-cites="kelly-sovacool">@kelly-sovacool</span>)</li>
 <li><code>pipeline.nextflow.run()</code> no longer exports <code>SINGULARITY_CACHEDIR</code>, leaving the container engine’s internal cache at the cluster module’s per-user default. Pipelines should set Nextflow’s <code>libraryDir</code> and <code>cacheDir</code> instead. <code>Cluster.env_vars</code> is now a method: call <code>hpc.env_vars()</code>. It no longer adds hardcoded Biowulf or FRCE <code>PATH</code> entries; when a pipeline launcher is called without the <code>ccbrpipeliner</code> module, it finds <code>spooker</code> next to the launcher or in the running Python environment. (#222, <span class="citation" data-cites="kelly-sovacool">@kelly-sovacool</span>)</li>
 <li>Install the FNL Quarto extension from <code>CCBR/quarto-fnl</code> with <code>ccbr_tools quarto-add fnl</code>. (#210, <span class="citation" data-cites="kelly-sovacool">@kelly-sovacool</span>)</li>
 <li><code>pipeline.nextflow.run()</code> Slurm jobs now end with a <code>jobby</code> summary of every pipeline task in the batch log, with final states for failed and cancelled tasks. (#254, <span class="citation" data-cites="kelly-sovacool">@kelly-sovacool</span>)</li>
@@ -794,7 +795,7 @@ ul.task-list li input[type="checkbox"] {
 </section>
 <section id="external-scripts" class="level3">
 <h3 class="anchored" data-anchor-id="external-scripts">External Scripts</h3>
-<p>Additional standalone scripts for various common tasks in <a href="./scripts/">scripts/</a> are added to the path when this package is installed. They are less robust than the CLI Utilities included in the package and do not have any unit tests.</p>
+<p>Additional standalone scripts for various common tasks in <a href="https://github.com/CCBR/Tools/tree/main/scripts">scripts/</a> are added to the path when this package is installed. They are less robust than the CLI Utilities included in the package and do not have any unit tests.</p>
 <ul>
 <li><code>add_gene_name_to_count_matrix.R</code></li>
 <li><code>aggregate_data_tables.R</code></li>
