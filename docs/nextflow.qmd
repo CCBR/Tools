@@ -71,6 +71,24 @@ With `wait=True`, `sbatch --wait` also reports driver job failure; without it,
 successful submission does not imply workflow completion. Module and environment
 setup failures stop execution instead of being hidden by a later command.
 
+### Symlinked workflow paths and the strict parser
+
+With Nextflow 25.10.2 and `NXF_SYNTAX_PARSER=v2`, a symlinked local workflow path
+can fail during module loading (for example, with `IllegalStateException` in
+`IncludeDef.loadModuleV2`). Resolve the path before calling `run()`; the runner
+passes it to Nextflow unchanged:
+
+```python
+from pathlib import Path
+
+from ccbr_tools.pipeline.nextflow import run
+
+run(nextfile_path=Path("path/to/main.nf").resolve(strict=True))
+```
+
+This workaround applies to local paths, not GitHub repository identifiers. For
+relative paths, see the `cwd` guidance above.
+
 ## Preparing container images
 
 Call `ccbr_tools.pipeline.nextflow.cache_images()` from a pipeline's `cache`
