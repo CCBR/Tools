@@ -1,5 +1,7 @@
 ## Tools development version
 
+- Document the workaround for symlinked workflow paths with the Nextflow strict parser. (#266, @kelly-sovacool)
+
 ## Tools 0.7.4
 
 - Add `get_manifest()` to read literal Nextflow pipeline metadata without starting Nextflow. (#262, @kelly-sovacool)
