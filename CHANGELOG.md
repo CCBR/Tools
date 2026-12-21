@@ -1,6 +1,6 @@
 ## Tools development version
 
-- Document the workaround for symlinked workflow paths with the Nextflow strict parser. (#266, @kelly-sovacool)
+- Document a workaround for symlinked workflow paths with Nextflow's strict parser. (#266, @kelly-sovacool)
 
 ## Tools 0.7.4
 
