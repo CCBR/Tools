@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.11.10">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -80,12 +80,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-57848762e20a3451db10beb870f05df8.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-0f2d48003d4795890a244ce7500b71cc.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-1e301069f73e79db995f62b051ce6bf2.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-2c229b35ee45d20854aa10b86a2471d0.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-ad7286d1a2330f3e8c190c272a87e628.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-c55c4147cc2347befe679353e36354cf.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-362ff110ea8d72c8f0627f76e133a950.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-fa173bd23768edf9299f3aa04bbf0ffa.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -469,7 +469,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#reading-pipeline-metadata" id="toc-reading-pipeline-metadata" class="nav-link active" data-scroll-target="#reading-pipeline-metadata">Reading pipeline metadata</a></li>
-  <li><a href="#running-workflows" id="toc-running-workflows" class="nav-link" data-scroll-target="#running-workflows">Running workflows</a></li>
+  <li><a href="#running-workflows" id="toc-running-workflows" class="nav-link" data-scroll-target="#running-workflows">Running workflows</a>
+  <ul class="collapse">
+  <li><a href="#symlinked-workflow-paths-and-the-strict-parser" id="toc-symlinked-workflow-paths-and-the-strict-parser" class="nav-link" data-scroll-target="#symlinked-workflow-paths-and-the-strict-parser">Symlinked workflow paths and the strict parser</a></li>
+  </ul></li>
   <li><a href="#preparing-container-images" id="toc-preparing-container-images" class="nav-link" data-scroll-target="#preparing-container-images">Preparing container images</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/CCBR/Tools/edit/main/nextflow.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/CCBR/Tools/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -524,13 +527,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><code>preview=False</code> disables the automatic preflight preview; an explicit <code>-preview</code> always runs locally without submitting a job, even in SLURM mode. <code>debug=True</code> prints commands and writes any submission script without launching processes. Generic SLURM clusters are supported without a recognized cluster profile. Module loading and cluster environment defaults apply only on recognized clusters; use <code>hpc_modules=""</code> to disable module loading there. SLURM logs go to <code>log/slurm_%j.log</code>. The batch driver defaults to <code>-ansi-log false</code> to avoid repeated Nextflow progress snapshots in the log. To opt in to ANSI logging, pass <code>nextflow_args=["-ansi-log", "true"]</code>. Local runs and previews keep their existing logging behavior.</p>
 <p>The runner adds <code>-resume</code> unless a session is supplied (<code>-resume SESSION</code> or <code>-resume=SESSION</code>). <code>force_all=True</code> removes either form. Profiles from repeated <code>-profile</code> or <code>-profile=...</code> options are merged with the cluster and execution-mode profiles. Malformed profile lists raise <code>ValueError</code>.</p>
 <p>Preview, workflow, and submission failures raise <code>subprocess.CalledProcessError</code>. With <code>wait=True</code>, <code>sbatch --wait</code> also reports driver job failure; without it, successful submission does not imply workflow completion. Module and environment setup failures stop execution instead of being hidden by a later command.</p>
+<section id="symlinked-workflow-paths-and-the-strict-parser" class="level3">
+<h3 class="anchored" data-anchor-id="symlinked-workflow-paths-and-the-strict-parser">Symlinked workflow paths and the strict parser</h3>
+<p>With Nextflow 25.10.2 and <code>NXF_SYNTAX_PARSER=v2</code>, a symlinked local workflow path can fail during module loading (for example, with <code>IllegalStateException</code> in <code>IncludeDef.loadModuleV2</code>). Resolve the path before calling <code>run()</code>; the runner passes it to Nextflow unchanged:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ccbr_tools.pipeline.nextflow <span class="im">import</span> run</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>run(nextfile_path<span class="op">=</span>Path(<span class="st">"path/to/main.nf"</span>).resolve(strict<span class="op">=</span><span class="va">True</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This workaround applies to local paths, not GitHub repository identifiers. For relative paths, see the <code>cwd</code> guidance above.</p>
+</section>
 </section>
 <section id="preparing-container-images" class="level2">
 <h2 class="anchored" data-anchor-id="preparing-container-images">Preparing container images</h2>
 <p>Call <code>ccbr_tools.pipeline.nextflow.cache_images()</code> from a pipeline’s <code>cache</code> subcommand. It returns sorted, unique image references with <code>dry_run=True</code>, or the local image paths reported by Nextflow otherwise. It doesn’t print the results itself.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ccbr_tools.pipeline.nextflow <span class="im">import</span> cache_images</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>images <span class="op">=</span> cache_images(<span class="st">"/path/to/main.nf"</span>, dry_run<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ccbr_tools.pipeline.nextflow <span class="im">import</span> cache_images</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>images <span class="op">=</span> cache_images(<span class="st">"/path/to/main.nf"</span>, dry_run<span class="op">=</span><span class="va">True</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Load Nextflow and the container engine before calling. The helper uses the detected <code>biowulf</code> or <code>frce</code> profile, or <code>singularity</code> on other systems. Pass <code>profile=</code> if the pipeline uses different profiles. Nextflow resolves images using the selected profile’s library and cache and only pulls missing images when not doing a dry run. Pass <code>destination=</code> to override the writable Nextflow image cache if the pipeline maps <code>--sif_cache</code> to its engine’s <code>cacheDir</code>. This does not change library lookup or the engine’s internal cache.</p>
 
 
