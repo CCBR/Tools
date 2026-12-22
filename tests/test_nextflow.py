@@ -167,7 +167,7 @@ def test_cache_images_destination(tmp_path, monkeypatch):
             "apptainer",
             "-format",
             "json",
-            f"--sif_cache={destination}",
+            f"--sif-cache={destination}",
             "-concretize",
         ],
         check=True,
@@ -239,11 +239,11 @@ def test_cache_images_with_nextflow(tmp_path, monkeypatch):
     )
     (tmp_path / "nextflow.config").write_text(
         f"""
-        params.sif_cache = null
+        params.sifCache = null
         profiles {{
             {profile} {{
                 {engine}.enabled = true
-                {engine}.cacheDir = params.sif_cache
+                {engine}.cacheDir = params.sifCache
             }}
         }}
         """
