@@ -487,6 +487,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 class="anchored" data-anchor-id="tools-development-version">Tools development version</h2>
 <ul>
 <li>Document a workaround for symlinked workflow paths with Nextflow’s strict parser. (#266, <span class="citation" data-cites="kelly-sovacool">@kelly-sovacool</span>)</li>
+<li><strong>Breaking:</strong> <code>pipeline.nextflow.cache_images()</code> now passes <code>destination</code> to Nextflow as <code>--sif-cache</code> (<code>params.sifCache</code>) instead of <code>--sif_cache</code>. Pipelines must read <code>params.sifCache</code> to use a custom cache directory. (#268, <span class="citation" data-cites="kelly-sovacool">@kelly-sovacool</span>)</li>
 </ul>
 </section>
 <section id="tools-0.7.4" class="level2">
