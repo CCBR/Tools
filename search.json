@@ -524,22 +524,11 @@
     ]
   },
   {
-    "objectID": "CHANGELOG.html",
-    "href": "CHANGELOG.html",
+    "objectID": "CHANGELOG.html#tools-0.7.5",
+    "href": "CHANGELOG.html#tools-0.7.5",
     "title": "CCBR Tools",
-    "section": "",
-    "text": "Document a workaround for symlinked workflow paths with Nextflow’s strict parser. (#266, @kelly-sovacool)\nBreaking: pipeline.nextflow.cache_images() now passes destination to Nextflow as --sif-cache (params.sifCache) instead of --sif_cache. Pipelines must read params.sifCache to use a custom cache directory. (#268, @kelly-sovacool)",
-    "crumbs": [
-      "Project information",
-      "Changelog"
-    ]
-  },
-  {
-    "objectID": "CHANGELOG.html#tools-development-version",
-    "href": "CHANGELOG.html#tools-development-version",
-    "title": "CCBR Tools",
-    "section": "",
-    "text": "Document a workaround for symlinked workflow paths with Nextflow’s strict parser. (#266, @kelly-sovacool)\nBreaking: pipeline.nextflow.cache_images() now passes destination to Nextflow as --sif-cache (params.sifCache) instead of --sif_cache. Pipelines must read params.sifCache to use a custom cache directory. (#268, @kelly-sovacool)",
+    "section": "Tools 0.7.5",
+    "text": "Tools 0.7.5\n\nDocument a workaround for symlinked workflow paths with Nextflow’s strict parser. (#266, @kelly-sovacool)\nBreaking: pipeline.nextflow.cache_images() now passes destination to Nextflow as --sif-cache (params.sifCache) instead of --sif_cache. Pipelines must read params.sifCache to use a custom cache directory. (#268, @kelly-sovacool)",
     "crumbs": [
       "Project information",
       "Changelog"
@@ -902,7 +891,7 @@
     "href": "cite.html",
     "title": "CCBR Tools",
     "section": "",
-    "text": "Please cite this software if you use it in a publication:\n\nSovacool K., Koparde V., Kuhn S., Tandon M., and Huse S. (2026). CCBR Tools: Utilities for CCBR Bioinformatics Software (version v0.7.4). DOI: 10.5281/zenodo.13377166 URL: https://ccbr.github.io/Tools/\n\n\nBibtex entry\n@misc{YourReferenceHere,\nauthor = {Sovacool, Kelly and Koparde, Vishal and Kuhn, Skyler and Tandon, Mayank and Huse, Susan},\ndoi = {10.5281/zenodo.13377166},\nmonth = {12},\ntitle = {CCBR Tools: Utilities for CCBR Bioinformatics Software},\nurl = {https://ccbr.github.io/Tools/},\nyear = {2026}\n}",
+    "text": "Please cite this software if you use it in a publication:\n\nSovacool K., Koparde V., Kuhn S., Tandon M., and Huse S. (2026). CCBR Tools: Utilities for CCBR Bioinformatics Software (version v0.7.5). DOI: 10.5281/zenodo.13377166 URL: https://ccbr.github.io/Tools/\n\n\nBibtex entry\n@misc{YourReferenceHere,\nauthor = {Sovacool, Kelly and Koparde, Vishal and Kuhn, Skyler and Tandon, Mayank and Huse, Susan},\ndoi = {10.5281/zenodo.13377166},\nmonth = {12},\ntitle = {CCBR Tools: Utilities for CCBR Bioinformatics Software},\nurl = {https://ccbr.github.io/Tools/},\nyear = {2026}\n}",
     "crumbs": [
       "Project information",
       "Citation"
