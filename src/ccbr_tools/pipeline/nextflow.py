@@ -163,8 +163,8 @@ def cache_images(
     elsewhere. Pass ``profile`` to select a different profile explicitly.
     When ``dry_run`` is true, list image references without pulling them;
     otherwise, let Nextflow reuse or pull images and report their paths.
-    ``destination`` is passed as ``--sif_cache``: the pipeline must map this
-    parameter to the Nextflow image cache. It does not set the engine's
+    ``destination`` is passed as ``--sif-cache``, which Nextflow sets as
+    ``params.sifCache``: the pipeline must map this parameter to the Nextflow image cache. It does not set the engine's
     internal download cache or bypass the shared image library.
 
     Raises:
@@ -189,7 +189,7 @@ def cache_images(
     ]
     if destination is not None:
         cache_dir = pathlib.Path(destination).expanduser().resolve()
-        command.append(f"--sif_cache={cache_dir}")
+        command.append(f"--sif-cache={cache_dir}")
     if not dry_run:
         command.append("-concretize")
 

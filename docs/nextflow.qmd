@@ -107,5 +107,5 @@ detected `biowulf` or `frce` profile, or `singularity` on other systems.
 Pass `profile=` if the pipeline uses different profiles. Nextflow resolves
 images using the selected profile's library and cache and only pulls missing
 images when not doing a dry run. Pass `destination=` to override the writable
-Nextflow image cache if the pipeline maps `--sif_cache` to its engine's
-`cacheDir`. This does not change library lookup or the engine's internal cache.
+Nextflow image cache if the pipeline maps `params.sifCache` (set by
+`--sif-cache`) to its engine's `cacheDir`. This does not change library lookup or the engine's internal cache.
