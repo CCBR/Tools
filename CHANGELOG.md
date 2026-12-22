@@ -1,4 +1,4 @@
-## Tools development version
+## Tools 0.7.5
 
 - Document a workaround for symlinked workflow paths with Nextflow's strict parser. (#266, @kelly-sovacool)
 - **Breaking:** `pipeline.nextflow.cache_images()` now passes `destination` to Nextflow as `--sif-cache` (`params.sifCache`) instead of `--sif_cache`. Pipelines must read `params.sifCache` to use a custom cache directory. (#268, @kelly-sovacool)
